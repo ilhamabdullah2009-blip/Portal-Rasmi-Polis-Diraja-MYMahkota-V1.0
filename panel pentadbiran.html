@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1019">
+<title>Panel Pentadbir | Polis Diraja MYMahkota</title>
+
+<style>
+:root{
+ --bg:#090f18;--side:#101a29;--panel:#172538;
+ --gold:#d9b866;--gold2:#f3dda2;
+ --text:#f5f5f5;--muted:#a4b0c0;--border:#34445a;
+ --green:#51c58b;--red:#e16b72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+[hidden]{display:none!important}
+
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;width:265px;
+ background:linear-gradient(180deg,#172438,#0b121d);
+ border-right:1px solid var(--border);
+ padding:17px 13px;overflow-y:auto;z-index:100;transition:.3s;
+}
+.brand{text-align:center;padding:10px 8px 20px;border-bottom:1px solid var(--border)}
+.brand img{width:78px;height:78px;object-fit:contain}
+.brand h3{font-size:12px;color:var(--gold);letter-spacing:1px}
+.brand p{font-size:9px;color:var(--muted);letter-spacing:2px}
+.menu-title{font-size:9px;color:var(--gold);letter-spacing:2px;margin:22px 10px 8px;font-weight:bold}
+.nav{
+ width:100%;display:flex;align-items:center;gap:11px;
+ padding:12px;border:1px solid transparent;border-radius:7px;
+ background:transparent;color:#cbd4e0;text-align:left;
+ margin:3px 0;font-size:11px;transition:.2s;
+}
+.nav:hover{background:#29394e;color:var(--gold2)}
+.nav.active{background:#403720;border-color:#79663e;color:var(--gold2)}
+.nav-icon{width:20px;text-align:center}
+.side-note{font-size:9px;color:var(--muted);line-height:1.7;padding:12px;margin-top:15px;border:1px solid var(--border);border-radius:7px}
+
+.main{margin-left:265px;min-height:100vh}
+.topbar{
+ position:sticky;top:0;z-index:50;min-height:70px;
+ padding:13px 24px;display:flex;align-items:center;
+ justify-content:space-between;gap:12px;
+ background:#121e2def;border-bottom:1px solid var(--border);
+ backdrop-filter:blur(12px);
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar h1{font-size:14px;margin:0}
+.topbar p{font-size:9px;color:var(--muted);margin:5px 0 0;letter-spacing:1px}
+.admin-tag{padding:9px 13px;border:1px solid #665535;border-radius:7px;background:#302a20;color:var(--gold2);font-size:10px}
+.mobile-menu{display:none;padding:9px 12px;background:#26364b;color:var(--gold);border:1px solid var(--border);border-radius:6px}
+.content{max-width:1600px;margin:auto;padding:25px}
+.page{animation:enter .3s ease}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.page-title{margin-bottom:20px}
+.page-title small{color:var(--gold);font-size:10px;letter-spacing:2px}
+.page-title h2{font-size:25px;margin:9px 0}
+.page-title p{font-size:12px;color:var(--muted);line-height:1.7}
+.gold-line{height:3px;width:65px;background:var(--gold);margin-top:12px}
+
+.hero{
+ padding:25px;margin-bottom:20px;border:1px solid #6d5b38;
+ border-radius:11px;background:
+ radial-gradient(circle at 90% 10%,#d8b76b25,transparent 35%),
+ linear-gradient(120deg,#1d2d43,#111b29);
+}
+.hero small{font-size:9px;letter-spacing:2px;color:var(--gold)}
+.hero h2{font-size:24px;margin:10px 0}
+.hero p{font-size:12px;color:var(--muted);line-height:1.8}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{background:linear-gradient(145deg,var(--panel),#111d2c);border:1px solid var(--border);border-radius:9px;padding:17px}
+.stat small{color:var(--muted);font-size:9px}
+.stat h3{font-size:27px;color:var(--gold2);margin:10px 0 4px}
+.panel,.page-card{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:18px;margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.panel-head h3{font-size:12px;margin:0}
+.panel-head span{font-size:9px;color:var(--gold)}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+input,select,textarea{
+ width:100%;padding:11px;background:#101c2b;color:white;
+ border:1px solid var(--border);border-radius:6px;font-size:11px;
+}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+textarea{min-height:85px;resize:vertical}
+.search{max-width:350px}
+.btn{
+ padding:10px 13px;border:1px solid var(--gold);
+ border-radius:6px;background:#403720;color:var(--gold2);
+ font-size:10px;font-weight:bold;
+}
+.btn:hover{background:#59492c}
+.btn.secondary{background:#24354a;border-color:#526982;color:#dce9f8}
+.btn.danger{background:#48272e;border-color:#81444a;color:#ffd1d1}
+.btn.success{background:#173c30;border-color:#347b5b;color:#a5f1c9}
+.btn.small{padding:7px 9px;font-size:9px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:10px}
+th{color:var(--gold);font-size:9px;letter-spacing:1px}
+td{color:#d6deea}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;background:#29394e;color:#dce9f8}
+.badge.green{background:#173c30;color:#75e0ae}
+.badge.red{background:#48272e;color:#ffb9bd}
+.badge.gold{background:#403720;color:var(--gold2)}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10px;color:var(--gold2)}
+.field.full{grid-column:1/-1}
+.modal{
+ position:fixed;inset:0;background:#000b;z-index:300;
+ display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.modal-box{
+ width:min(700px,100%);max-height:90vh;overflow-y:auto;
+ background:#142236;border:1px solid var(--gold);
+ border-radius:11px;padding:22px;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{font-size:15px;color:var(--gold2);margin:0}
+.close{background:transparent;border:0;color:white;font-size:22px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.record-row{font-size:11px;padding:11px 0;border-bottom:1px solid var(--border);color:var(--muted)}
+.record-row b{color:var(--gold2)}
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:500;
+ background:#26384c;border:1px solid var(--gold);color:white;
+ padding:14px 18px;border-radius:8px;font-size:11px;
+}
+.footer{text-align:center;padding:22px;color:#718095;font-size:9px;border-top:1px solid var(--border);margin-top:20px}
+.overlay{display:none}
+
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid-two{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);width:275px}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:90}
+ .main{margin-left:0}
+ .mobile-menu{display:block}
+ .topbar{padding:12px}
+ .topbar h1{font-size:11px}
+ .content{padding:15px 11px}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .stat h3{font-size:22px}
+ .page-title h2{font-size:21px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .admin-tag{font-size:8px;padding:7px}
+}
+</style>
+</head>
+
+<body>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <img src="logo.png" alt="Logo MYMahkota" onerror="this.style.display='none'">
+  <h3>POLIS DIRAJA MYMAHKOTA</h3>
+  <p>PANEL PENTADBIRAN</p>
+ </div>
+
+ <div class="menu-title">PENGURUSAN UTAMA</div>
+ <a class="nav" href="dashboard.html"><span class="nav-icon">⌂</span> DASHBOARD ANGGOTA</a>
+ <button class="nav active" data-page="utama"><span class="nav-icon">▦</span> Dashboard Pentadbir</button>
+ <button class="nav" data-page="anggota"><span class="nav-icon">♙</span> Senarai Anggota</button>
+ <button class="nav" data-page="pentadbir"><span class="nav-icon">♛</span> Pengurusan Pentadbir</button>
+ <button class="nav" data-page="kelulusan"><span class="nav-icon">✓</span> Kelulusan Pendaftaran</button>
+
+ <div class="menu-title">PANGKALAN DATA ANGGOTA</div>
+ <button class="nav" data-page="perkhidmatan">▤ &nbsp; Perkhidmatan</button>
+ <button class="nav" data-page="dokumen">▧ &nbsp; Sijil dan Dokumen</button>
+ <button class="nav" data-page="kemahiran">✧ &nbsp; Kemahiran</button>
+ <button class="nav" data-page="prestasi">◈ &nbsp; Prestasi</button>
+ <button class="nav" data-page="kenaikan">↗ &nbsp; Kenaikan Pangkat</button>
+ <button class="nav" data-page="latihan">▣ &nbsp; Latihan</button>
+ <button class="nav" data-page="anugerah">★ &nbsp; Anugerah</button>
+ <button class="nav" data-page="tatatertib">⚑ &nbsp; Tatatertib</button>
+
+ <div class="menu-title">MAKLUMAT ORGANISASI</div>
+ <button class="nav" data-page="pengumuman">◉ &nbsp; Pengumuman</button>
+ <button class="nav" data-page="notifikasi">♢ &nbsp; Notifikasi</button>
+ <button class="nav" data-page="bulanan">🏆 &nbsp; Anugerah Bulanan</button>
+
+ <div class="menu-title">SISTEM</div>
+ <button class="nav" data-page="arkib">▣ &nbsp; Arkib Anggota</button>
+ <button class="nav" data-page="sandaran">▤ &nbsp; Sandaran Data</button>
+
+ <div class="side-note">
+  Panel pengurusan roleplay MYMahkota.
+  <br><br>Data versi ini disimpan pada pelayar/peranti semasa sahaja.
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="topbar-left">
+  <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+  <div>
+   <h1>PORTAL PENTADBIR MYMAHKOTA</h1>
+   <p>SISTEM PENGURUSAN DAN PANGKALAN DATA</p>
+  </div>
+ </div>
+ <div class="admin-tag">AKSES PENTADBIR PENUH</div>
+</header>
+
+<div class="content">
+
+<section class="page" id="page-utama">
+ <div class="hero">
+  <small>SISTEM PENTADBIRAN RASMI</small>
+  <h2>Panel Kawalan Pentadbir</h2>
+  <p>Pengurusan anggota, sejarah perkhidmatan, rekod organisasi dan pangkalan data Polis Diraja MYMahkota.</p>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>JUMLAH ANGGOTA</small><h3 id="countMembers">0</h3></div>
+  <div class="stat"><small>ANGGOTA AKTIF</small><h3 id="countActive">0</h3></div>
+  <div class="stat"><small>TIDAK BERKHIDMAT</small><h3 id="countInactive">0</h3></div>
+  <div class="stat"><small>JUMLAH REKOD</small><h3 id="countHistory">0</h3></div>
+ </div>
+ <div class="grid-two">
+  <div class="panel">
+   <div class="panel-head"><h3>RINGKASAN PANGKALAN DATA</h3><span>STATISTIK</span></div>
+   <div id="summaryRecords"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>AKSES PANTAS</h3><span>MENU</span></div>
+   <div class="toolbar">
+    <button class="btn" onclick="showPage('anggota')">SENARAI ANGGOTA</button>
+    <button class="btn secondary" onclick="showPage('kelulusan')">KELULUSAN</button>
+    <button class="btn secondary" onclick="showPage('arkib')">ARKIB</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-anggota" hidden>
+ <div class="page-title"><small>PENGURUSAN KEANGGOTAAN</small><h2>Senarai Anggota</h2><p>Tambah, kemaskini, tamatkan perkhidmatan atau aktifkan semula rekod anggota.</p><div class="gold-line"></div></div>
+ <div class="panel">
+  <div class="toolbar">
+   <input class="search" id="memberSearch" placeholder="Cari nama atau nombor badan..." oninput="renderMembers()">
+   <select id="memberFilter" style="max-width:210px" onchange="renderMembers()">
+    <option value="SEMUA">Semua status</option>
+    <option value="AKTIF">Aktif</option>
+    <option value="TIDAK BERKHIDMAT">Tidak berkhidmat</option>
+    <option value="MENUNGGU KELULUSAN">Menunggu kelulusan</option>
+   </select>
+   <button class="btn" onclick="openMemberForm()">+ TAMBAH ANGGOTA</button>
+  </div>
+  <div class="table-wrap" id="memberTable"></div>
+ </div>
+</section>
+
+<section class="page" id="page-pentadbir" hidden>
+ <div class="page-title"><small>PENGURUSAN AKAUN</small><h2>Pengurusan Pentadbir</h2><p>Urus akaun pentadbir yang didaftarkan pada pelayar ini.</p><div class="gold-line"></div></div>
+ <div class="panel"><div class="table-wrap" id="adminTable"></div></div>
+</section>
+
+<section class="page" id="page-kelulusan" hidden>
+ <div class="page-title"><small>PUSAT KELULUSAN</small><h2>Kelulusan Pendaftaran</h2><p>Semakan permohonan anggota dan pentadbir.</p><div class="gold-line"></div></div>
+ <div class="panel">
+  <div class="panel-head"><h3>PERMOHONAN ANGGOTA</h3></div>
+  <div class="table-wrap" id="memberApprovalTable"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>PERMOHONAN PENTADBIR</h3></div>
+  <div class="table-wrap" id="adminApprovalTable"></div>
+ </div>
+</section>
+
+<div id="recordPages"></div>
+
+<section class="page" id="page-arkib" hidden>
+ <div class="page-title"><small>REKOD SEJARAH</small><h2>Arkib Anggota</h2><p>Anggota yang tamat perkhidmatan. Sejarah mereka kekal disimpan.</p><div class="gold-line"></div></div>
+ <div class="panel">
+  <div class="toolbar"><input class="search" id="archiveSearch" placeholder="Cari arkib anggota..." oninput="renderArchive()"></div>
+  <div class="table-wrap" id="archiveTable"></div>
+ </div>
+</section>
+
+<section class="page" id="page-sandaran" hidden>
+ <div class="page-title"><small>PENGURUSAN DATA</small><h2>Sandaran Data</h2><p>Simpan atau pulihkan salinan pangkalan data.</p><div class="gold-line"></div></div>
+ <div class="panel">
+  <h3 style="font-size:12px">MUAT TURUN SANDARAN</h3>
+  <p style="font-size:11px;color:var(--muted)">Muat turun semua data sebagai fail JSON.</p>
+  <button class="btn" onclick="exportData()">MUAT TURUN SANDARAN</button>
+  <hr style="border-color:var(--border);margin:22px 0">
+  <h3 style="font-size:12px">PULIHKAN SANDARAN</h3>
+  <input type="file" id="importFile" accept=".json,application/json">
+  <button class="btn danger" style="margin-top:10px" onclick="importData()">PULIHKAN DATA</button>
+ </div>
+</section>
+
+<div class="footer">POLIS DIRAJA MYMAHKOTA · PANEL PENTADBIRAN<br>SISTEM ROLEPLAY MYMAHKOTA</div>
+</div>
+</main>
+
+<div class="modal" id="modal" hidden>
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="modalTitle">Kemaskini Rekod</h3>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+
+const STORE_KEY="MYMAHKOTA_PORTAL_V1";
+const ADMIN_KEY="MYMAHKOTA_ADMIN_ACCOUNTS_V1";
+
+const RECORD_TYPES={
+ perkhidmatan:{key:"serviceRecords",title:"Rekod Perkhidmatan"},
+ dokumen:{key:"certificates",title:"Sijil dan Dokumen"},
+ kemahiran:{key:"skills",title:"Kemahiran"},
+ prestasi:{key:"performance",title:"Prestasi"},
+ kenaikan:{key:"promotions",title:"Kenaikan Pangkat"},
+ latihan:{key:"trainingRecords",title:"Latihan"},
+ anugerah:{key:"awards",title:"Anugerah"},
+ tatatertib:{key:"discipline",title:"Tatatertib"},
+ pengumuman:{key:"announcements",title:"Pengumuman"},
+ notifikasi:{key:"notifications",title:"Notifikasi"},
+ bulanan:{key:"monthlyAwards",title:"Anugerah Bulanan"}
+};
+
+let db={};
+let currentType="";
+let editIndex=-1;
+let toastTimer;
+
+function readJSON(key){
+ try{return JSON.parse(localStorage.getItem(key)||"null")}catch(e){return null}
+}
+function loadDB(){
+ db=readJSON(STORE_KEY)||{};
+ if(!Array.isArray(db.members))db.members=[];
+ Object.keys(RECORD_TYPES).forEach(k=>{
+  const key=RECORD_TYPES[k].key;
+  if(!Array.isArray(db[key]))db[key]=[];
+ });
+}
+function saveDB(){
+ try{
+  localStorage.setItem(STORE_KEY,JSON.stringify(db));
+  renderAll();
+ }catch(e){
+  toast("Storan penuh. Cuba kurangkan saiz gambar atau data.");
+ }
+}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function memberID(m){return String(m.noBadan||m.idAnggota||m.nomborBadan||"")}
+function memberName(m){return m.nama||m.name||"Tanpa Nama"}
+function memberStatus(m){return String(m.status||"AKTIF").toUpperCase()}
+function toast(msg){
+ const el=document.getElementById("toast");
+ el.textContent=msg;el.hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.hidden=true,3000);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.hidden=true);
+ const el=document.getElementById("page-"+page);
+ if(el)el.hidden=false;
+ document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(innerWidth<=700)toggleMenu(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function toggleMenu(close=false){
+ const s=document.getElementById("sidebar"),o=document.getElementById("overlay");
+ if(close){s.classList.remove("open");o.classList.remove("show");return}
+ s.classList.toggle("open");o.classList.toggle("show");
+}
+
+function countAllHistory(){
+ let total=0;
+ Object.values(RECORD_TYPES).forEach(t=>total+=(db[t.key]||[]).length);
+ return total;
+}
+function renderDashboard(){
+ const members=db.members;
+ const active=members.filter(m=>memberStatus(m)==="AKTIF").length;
+ document.getElementById("countMembers").textContent=members.length;
+ document.getElementById("countActive").textContent=active;
+ document.getElementById("countInactive").textContent=members.length-active;
+ document.getElementById("countHistory").textContent=countAllHistory();
+
+ document.getElementById("summaryRecords").innerHTML=
+ '<div class="record-row">Jumlah rekod anggota: <b>'+members.length+'</b></div>'+
+ '<div class="record-row">Jumlah rekod sejarah dan organisasi: <b>'+countAllHistory()+'</b></div>'+
+ '<div class="record-row">Jumlah rekod pentadbir: <b>'+((readJSON(ADMIN_KEY)||[]).length)+'</b></div>';
+}
+
+function renderMembers(){
+ const q=(document.getElementById("memberSearch")?.value||"").toLowerCase();
+ const filter=document.getElementById("memberFilter")?.value||"SEMUA";
+ const rows=db.members.map((m,i)=>({m,i})).filter(({m})=>{
+  const match=(memberName(m)+" "+memberID(m)).toLowerCase().includes(q);
+  return match&&(filter==="SEMUA"||memberStatus(m)===filter);
+ });
+ if(!rows.length){
+  document.getElementById("memberTable").innerHTML='<div class="empty">Tiada anggota dijumpai.</div>';return;
+ }
+ document.getElementById("memberTable").innerHTML=
+ '<table><thead><tr><th>ANGGOTA</th><th>NO. BADAN</th><th>PANGKAT</th><th>JABATAN</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>'+
+ rows.map(({m,i})=>'<tr><td><b>'+esc(memberName(m))+'</b></td><td>'+esc(memberID(m)||"-")+
+ '</td><td>'+esc(m.pangkat||m.rank||"-")+'</td><td>'+esc(m.jabatan||"-")+
+ '</td><td><span class="badge '+(memberStatus(m)==="AKTIF"?"green":memberStatus(m)==="TIDAK BERKHIDMAT"?"red":"gold")+'">'+esc(memberStatus(m))+
+ '</span></td><td><div class="actions"><button class="btn small" onclick="openMemberForm('+i+')">EDIT</button>'+
+ (memberStatus(m)==="AKTIF"?
+ '<button class="btn small danger" onclick="endService('+i+')">TAMATKAN</button>':
+ '<button class="btn small success" onclick="reactivate('+i+')">AKTIFKAN</button>')+
+ '<button class="btn small secondary" onclick="viewMember('+i+')">SEJARAH</button>'+
+ '<button class="btn small danger" onclick="deleteMember('+i+')">PADAM</button></div></td></tr>'
+ ).join("")+'</tbody></table>';
+}
+
+function openMemberForm(index=-1){
+ editIndex=index;
+ const m=index>=0?db.members[index]:{};
+ document.getElementById("modalTitle").textContent=index>=0?"Kemaskini Anggota":"Tambah Anggota";
+ const fields=[
+  ["noBadan","Nombor badan",m.noBadan||m.idAnggota||""],
+  ["nama","Nama penuh",m.nama||m.name||""],
+  ["pangkat","Pangkat",m.pangkat||""],
+  ["jawatan","Jawatan",m.jawatan||""],
+  ["jabatan","Jabatan",m.jabatan||""],
+  ["unit","Unit",m.unit||""],
+  ["status","Status",m.status||"AKTIF"]
+ ];
+ document.getElementById("modalContent").innerHTML=
+ '<form id="memberForm" onsubmit="saveMember(event)"><div class="form-grid">'+
+ fields.map(([k,label,val])=>'<div class="field"><label>'+label+'</label>'+
+ (k==="status"?'<select name="'+k+'"><option>AKTIF</option><option>TIDAK BERKHIDMAT</option><option>MENUNGGU KELULUSAN</option><option>DITOLAK</option></select>':
+ '<input name="'+k+'" value="'+esc(val)+'" '+(k==="noBadan"&&index>=0?'readonly':'')+' required>')+
+ '</div>').join("")+
+ '</div><div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">BATAL</button><button class="btn">SIMPAN</button></div></form>';
+ if(index>=0)document.querySelector('#memberForm [name="status"]').value=m.status||"AKTIF";
+ document.getElementById("modal").hidden=false;
+}
+function saveMember(e){
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(e.target).entries());
+ data.noBadan=data.noBadan.trim();
+ if(editIndex<0&&db.members.some(m=>memberID(m)===data.noBadan)){
+  toast("Nombor badan sudah digunakan.");return;
+ }
+ if(editIndex>=0){
+  db.members[editIndex]={...db.members[editIndex],...data};
+ }else{
+  db.members.push({...data,createdAt:new Date().toISOString()});
+ }
+ saveDB();closeModal();toast("Maklumat anggota berjaya disimpan.");
+}
+
+function closeModal(){document.getElementById("modal").hidden=true}
+
+function endService(i){
+ const m=db.members[i];
+ if(!confirm("Tamatkan perkhidmatan "+memberName(m)+"? Sejarah akan dikekalkan."))return;
+ m.status="TIDAK BERKHIDMAT";
+ m.tarikhTamatPerkhidmatan=new Date().toISOString();
+ m.sejarahStatus=m.sejarahStatus||[];
+ m.sejarahStatus.push({status:"TIDAK BERKHIDMAT",tarikh:m.tarikhTamatPerkhidmatan});
+ saveDB();toast("Perkhidmatan ditamatkan. Sejarah dikekalkan.");
+}
+function reactivate(i){
+ const m=db.members[i];
+ if(!confirm("Aktifkan semula rekod anggota ini?"))return;
+ m.status="AKTIF";
+ m.tarikhAktifSemula=new Date().toISOString();
+ m.sejarahStatus=m.sejarahStatus||[];
+ m.sejarahStatus.push({status:"AKTIF SEMULA",tarikh:m.tarikhAktifSemula});
+ saveDB();toast("Anggota berjaya diaktifkan semula.");
+}
+function deleteMember(i){
+ const m=db.members[i];
+ if(!confirm("Padam rekod asas anggota ini? Sejarah perkhidmatan berkaitan akan dikekalkan."))return;
+ db.members.splice(i,1);
+ saveDB();toast("Rekod asas dipadam. Rekod sejarah tidak dipadam.");
+}
+function viewMember(i){
+ const m=db.members[i],id=memberID(m);
+ const keys=Object.values(RECORD_TYPES).filter(t=>!["announcements","notifications","monthlyAwards"].includes(t.key));
+ let html='<h3>'+esc(memberName(m))+'</h3><p style="color:var(--muted);font-size:11px">No. Badan: '+esc(id)+'</p>';
+ html+='<p style="font-size:11px">Status: '+esc(memberStatus(m))+'</p>';
+ html+='<p style="font-size:11px">Sejarah status:</p>';
+ (m.sejarahStatus||[]).forEach(s=>html+='<div class="record-row">'+esc(s.status)+' — '+esc(s.tarikh)+'</div>');
+ keys.forEach(t=>{
+  const list=(db[t.key]||[]).filter(r=>String(r.noBadan||r.idAnggota||r.nomborBadan||"")===id);
+  html+='<h4 style="color:var(--gold);font-size:11px;margin-top:18px">'+esc(t.title)+' ('+list.length+')</h4>';
+  html+=list.length?list.map(r=>'<div class="record-row">'+esc(r.tajuk||r.nama||r.jenis||r.perkara||"Rekod")+' — '+esc(r.tarikh||r.tahun||"")+'</div>').join(""):'<p style="font-size:10px;color:var(--muted)">Tiada rekod.</p>';
+ });
+ document.getElementById("modalTitle").textContent="Sejarah dan Rekod Anggota";
+ document.getElementById("modalContent").innerHTML=html+'<div class="modal-actions"><button class="btn secondary" onclick="closeModal()">TUTUP</button></div>';
+ document.getElementById("modal").hidden=false;
+}
+
+function renderArchive(){
+ const q=(document.getElementById("archiveSearch")?.value||"").toLowerCase();
+ const rows=db.members.map((m,i)=>({m,i})).filter(({m})=>
+  memberStatus(m)!=="AKTIF"&&(memberName(m)+" "+memberID(m)).toLowerCase().includes(q)
+ );
+ document.getElementById("archiveTable").innerHTML=rows.length?
+ '<table><thead><tr><th>NAMA</th><th>NO. BADAN</th><th>TARIKH TAMAT</th><th>TINDAKAN</th></tr></thead><tbody>'+
+ rows.map(({m,i})=>'<tr><td>'+esc(memberName(m))+'</td><td>'+esc(memberID(m))+'</td><td>'+esc(m.tarikhTamatPerkhidmatan||"-")+'</td><td><button class="btn small success" onclick="reactivate('+i+')">AKTIFKAN SEMULA</button> <button class="btn small secondary" onclick="viewMember('+i+')">LIHAT SEJARAH</button></td></tr>').join("")+
+ '</tbody></table>':'<div class="empty">Tiada rekod arkib.</div>';
+}
+
+function renderRecordPage(page){
+ const type=RECORD_TYPES[page];
+ if(!type)return;
+ const rows=(db[type.key]||[]).map((r,i)=>({r,i}));
+ const el=document.getElementById("table-"+page);
+
+ let html='<div class="toolbar">'+
+ '<button class="btn" onclick="openRecordForm(\''+page+'\')">+ TAMBAH REKOD</button>'+
+ '</div>';
+
+ if(!rows.length){
+  el.innerHTML=html+'<div class="empty">Tiada rekod lagi. Tekan TAMBAH REKOD untuk memulakan.</div>';
+  return;
+ }
+
+ html+='<div class="table-wrap"><table><thead><tr>'+
+ '<th>TAJUK / NAMA</th><th>NO. BADAN</th><th>TARIKH</th>'+
+ '<th>KETERANGAN</th><th>TINDAKAN</th></tr></thead><tbody>';
+
+ html+=rows.map(({r,i})=>
+ '<tr><td>'+esc(r.tajuk||r.nama||r.pemenang||r.jenis||r.perkara||"Rekod")+
+ '</td><td>'+esc(r.noBadan||r.idAnggota||"-")+
+ '</td><td>'+esc(r.tarikh||r.bulan||r.date||"-")+
+ '</td><td>'+esc(r.keterangan||r.catatan||r.alasan||r.kandungan||"-")+
+ '</td><td><div class="actions">'+
+ '<button class="btn small" onclick="openRecordForm(\''+page+'\','+i+')">EDIT</button>'+
+ '<button class="btn small danger" onclick="deleteRecord(\''+page+'\','+i+')">PADAM</button>'+
+ '</div></td></tr>'
+ ).join("");
+
+ html+='</tbody></table></div>';
+ el.innerHTML=html;
+}
+
+function openRecordForm(page,index=-1){
+ currentType=page;editIndex=index;
+ const type=RECORD_TYPES[page],r=index>=0?db[type.key][index]:{};
+ document.getElementById("modalTitle").textContent=(index>=0?"Kemaskini ":"Tambah ")+type.title;
+ const fields=[
+  ["noBadan","Nombor badan",r.noBadan||r.idAnggota||""],
+  ["tajuk","Tajuk / Nama",r.tajuk||r.nama||r.pemenang||""],
+  ["tarikh","Tarikh / Bulan",r.tarikh||r.bulan||""],
+  ["keterangan","Keterangan",r.keterangan||r.catatan||r.alasan||r.kandungan||""],
+  ["status","Status",r.status||""]
+ ];
+ document.getElementById("modalContent").innerHTML=
+ '<form id="recordForm" onsubmit="saveRecord(event)"><div class="form-grid">'+
+ fields.map(([k,label,val])=>'<div class="field '+(k==="keterangan"?"full":"")+'"><label>'+label+'</label>'+
+ (k==="keterangan"?'<textarea name="'+k+'">'+esc(val)+'</textarea>':'<input name="'+k+'" value="'+esc(val)+'">')+
+ '</div>').join("")+
+ '</div><div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">BATAL</button><button class="btn">SIMPAN</button></div></form>';
+ document.getElementById("modal").hidden=false;
+}
+function saveRecord(e){
+ e.preventDefault();
+ const type=RECORD_TYPES[currentType];
+ const data=Object.fromEntries(new FormData(e.target).entries());
+ const arr=db[type.key];
+ if(editIndex>=0)arr[editIndex]={...arr[editIndex],...data};
+ else arr.push({...data,createdAt:new Date().toISOString()});
+ saveDB();closeModal();toast("Rekod berjaya disimpan.");
+}
+function deleteRecord(page,i){
+ const type=RECORD_TYPES[page];
+ if(!confirm("Padam rekod ini? Tindakan ini tidak boleh dibatalkan."))return;
+ db[type.key].splice(i,1);saveDB();toast("Rekod dipadam.");
+}
+
+function renderAdmins(){
+ const accounts=readJSON(ADMIN_KEY)||[];
+ document.getElementById("adminTable").innerHTML=accounts.length?
+ '<table><thead><tr><th>NAMA</th><th>ID PENTADBIR</th><th>PERANAN</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>'+
+ accounts.map((a,i)=>'<tr><td>'+esc(a.fullName||a.nama||"-")+'</td><td>'+esc(a.adminId||"-")+'</td><td>'+esc(a.role||"ADMIN")+'</td><td><span class="badge '+(String(a.status).includes("LULUS")?"green":"gold")+'">'+esc(a.status||"-")+'</span></td><td><div class="actions"><button class="btn small success" onclick="approveAdmin('+i+')">LULUSKAN</button><button class="btn small danger" onclick="removeAdmin('+i+')">PADAM</button></div></td></tr>').join("")+
+ '</tbody></table>':'<div class="empty">Tiada akaun pentadbir ditemui pada peranti ini.</div>';
+}
+function approveAdmin(i){
+ const a=readJSON(ADMIN_KEY)||[];
+ if(!a[i])return;
+ a[i].status="DILULUSKAN";
+ a[i].mustChangePassword=true;
+ a[i].approvedAt=new Date().toISOString();
+ localStorage.setItem(ADMIN_KEY,JSON.stringify(a));
+ renderAdmins();renderDashboard();renderApprovals();toast("Pentadbir diluluskan.");
+}
+function removeAdmin(i){
+ const a=readJSON(ADMIN_KEY)||[];
+ if(!a[i])return;
+ if(!confirm("Padam akaun pentadbir ini?"))return;
+ a.splice(i,1);localStorage.setItem(ADMIN_KEY,JSON.stringify(a));
+ renderAdmins();renderDashboard();renderApprovals();toast("Akaun pentadbir dipadam.");
+}
+function renderApprovals(){
+ const pending=(db.members||[]).map((m,i)=>({m,i})).filter(x=>String(x.m.status||"").toUpperCase().includes("MENUNGGU"));
+ document.getElementById("memberApprovalTable").innerHTML=pending.length?
+ '<table><thead><tr><th>NAMA</th><th>NO. BADAN</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>'+
+ pending.map(({m,i})=>'<tr><td>'+esc(memberName(m))+'</td><td>'+esc(memberID(m))+'</td><td>'+esc(m.status)+'</td><td><button class="btn small success" onclick="approveMember('+i+')">LULUSKAN</button> <button class="btn small danger" onclick="rejectMember('+i+')">TOLAK</button></td></tr>').join("")+
+ '</tbody></table>':'<div class="empty">Tiada permohonan anggota menunggu.</div>';
+
+ const accounts=readJSON(ADMIN_KEY)||[];
+ const admins=accounts.map((a,i)=>({a,i})).filter(x=>String(x.a.status||"").toUpperCase().includes("MENUNGGU"));
+ document.getElementById("adminApprovalTable").innerHTML=admins.length?
+ '<table><thead><tr><th>NAMA</th><th>ID</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>'+
+ admins.map(({a,i})=>'<tr><td>'+esc(a.fullName||"-")+'</td><td>'+esc(a.adminId||"-")+'</td><td>'+esc(a.status)+'</td><td><button class="btn small success" onclick="approveAdmin('+i+')">LULUSKAN</button> <button class="btn small danger" onclick="removeAdmin('+i+')">TOLAK</button></td></tr>').join("")+
+ '</tbody></table>':'<div class="empty">Tiada permohonan pentadbir menunggu.</div>';
+}
+function approveMember(i){
+ db.members[i].status="AKTIF";
+ db.members[i].sejarahStatus=db.members[i].sejarahStatus||[];
+ db.members[i].sejarahStatus.push({status:"PENDAFTARAN DILULUSKAN",tarikh:new Date().toISOString()});
+ saveDB();renderApprovals();toast("Pendaftaran anggota diluluskan.");
+}
+function rejectMember(i){
+ if(!confirm("Tolak pendaftaran anggota ini?"))return;
+ db.members[i].status="DITOLAK";saveDB();renderApprovals();toast("Permohonan ditolak.");
+}
+
+function renderAll(){
+ renderDashboard();renderMembers();renderArchive();renderAdmins();renderApprovals();
+ Object.keys(RECORD_TYPES).forEach(renderRecordPage);
+}
+function buildRecordPages(){
+ const container=document.getElementById("recordPages");
+ container.innerHTML=Object.entries(RECORD_TYPES).map(([page,t])=>
+ '<section class="page" id="page-'+page+'" hidden><div class="page-title"><small>PANGKALAN DATA</small><h2>'+esc(t.title)+'</h2><p>Tambah, kemaskini dan urus rekod '+esc(t.title.toLowerCase())+'.</p><div class="gold-line"></div></div><div class="panel"><div id="table-'+page+'"></div></div></section>'
+ ).join("");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="MYMahkota-Sandaran.json";a.click();
+ URL.revokeObjectURL(url);toast("Sandaran dimuat turun.");
+}
+function importData(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file){toast("Pilih fail sandaran dahulu.");return}
+ if(!confirm("Pulihkan sandaran? Data semasa akan digantikan."))return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   if(!imported||!Array.isArray(imported.members))throw new Error();
+   db=imported;saveDB();toast("Sandaran berjaya dipulihkan.");
+  }catch(e){toast("Fail sandaran tidak sah.")}
+ };
+ reader.readAsText(file);
+}
+
+buildRecordPages();
+loadDB();
+renderAll();
+</script>
+</body>
+</html>

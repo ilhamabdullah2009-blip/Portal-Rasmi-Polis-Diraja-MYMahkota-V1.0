@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101722">
+<title>Dashboard Anggota | Polis Diraja MYMahkota</title>
+
+<style>
+:root{
+ --bg:#0a1019;--side:#101a29;--panel:#172538;
+ --panel2:#202f43;--gold:#d9b866;--gold2:#f3dda2;
+ --text:#f5f5f5;--muted:#a4b0c0;--border:#34445a;
+ --green:#51c58b;--red:#e16b72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input{font:inherit}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+[hidden]{display:none!important}
+
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;width:260px;
+ background:linear-gradient(180deg,#172438,#0b121d);
+ border-right:1px solid var(--border);padding:18px 13px;
+ overflow-y:auto;z-index:100;transition:.3s;
+}
+.brand{text-align:center;padding:10px 8px 22px;border-bottom:1px solid var(--border)}
+.brand img{width:85px;height:85px;object-fit:contain}
+.brand h3{font-size:12px;color:var(--gold);letter-spacing:1px;margin:10px 0 5px}
+.brand p{font-size:9px;color:var(--muted);letter-spacing:2px;margin:0}
+.menu-title{font-size:9px;color:var(--gold);letter-spacing:2px;margin:22px 10px 8px;font-weight:bold}
+.nav{
+ width:100%;display:flex;align-items:center;gap:12px;
+ padding:12px;border:1px solid transparent;border-radius:7px;
+ background:transparent;color:#cbd4e0;text-align:left;
+ margin:3px 0;font-size:11px;transition:.2s;
+}
+.nav:hover{background:#29394e;color:var(--gold2);transform:translateX(3px)}
+.nav.active{background:#403720;border-color:#79663e;color:var(--gold2)}
+.nav-icon{width:20px;text-align:center;font-size:15px}
+.admin-link{
+ display:block;padding:13px;margin-top:8px;
+ background:#302a20;border:1px solid #80683b;
+ border-radius:7px;color:var(--gold2);
+ font-size:11px;font-weight:bold;text-align:center;
+}
+.logout{
+ width:100%;padding:13px;margin-top:12px;
+ border:1px solid #81444a;border-radius:7px;
+ background:#48272e;color:#ffd1d1;font-size:11px;font-weight:bold;
+}
+.logout:hover{background:#783b43}
+
+.main{margin-left:260px;min-height:100vh}
+.topbar{
+ position:sticky;top:0;z-index:50;min-height:74px;
+ padding:13px 24px;display:flex;align-items:center;
+ justify-content:space-between;gap:12px;
+ background:#121e2def;border-bottom:1px solid var(--border);
+ backdrop-filter:blur(12px);
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar h1{font-size:15px;margin:0}
+.topbar p{font-size:9px;color:var(--muted);margin:5px 0 0;letter-spacing:1px}
+.member-tag{padding:9px 13px;border:1px solid #665535;border-radius:7px;background:#302a20;color:var(--gold2);font-size:10px;text-align:right}
+.member-tag small{display:block;color:var(--muted);margin-top:4px}
+.mobile-menu{display:block;padding:9px 12px;background:#26364b;color:var(--gold);border:1px solid var(--border);border-radius:8px}
+.content{max-width:1500px;margin:auto;padding:26px}
+.page{animation:enter .35s ease}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page-title{margin-bottom:22px}
+.page-title small{color:var(--gold);font-size:10px;letter-spacing:2px}
+.page-title h2{font-size:25px;margin:9px 0}
+.page-title p{font-size:12px;color:var(--muted);line-height:1.7}
+.gold-line{height:3px;width:65px;background:var(--gold);margin-top:12px}
+
+.hero{
+ display:flex;justify-content:space-between;align-items:center;gap:15px;
+ padding:27px;margin-bottom:20px;border:1px solid #6d5b38;
+ border-radius:11px;background:
+ radial-gradient(circle at 90% 10%,#d8b76b25,transparent 35%),
+ linear-gradient(120deg,#1d2d43,#111b29);
+}
+.hero small{font-size:9px;letter-spacing:2px;color:var(--gold)}
+.hero h2{font-size:25px;margin:10px 0}
+.hero p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.hero-mark{font-size:65px;color:var(--gold);animation:float 4s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-9px)}}
+
+.profile-card{
+ display:flex;align-items:center;gap:17px;padding:19px;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:10px;margin-bottom:20px;
+}
+.profile-photo{
+ width:78px;height:78px;border-radius:50%;object-fit:cover;
+ border:3px solid var(--gold);background:#29394e;
+}
+.profile-info{flex:1;min-width:0}
+.profile-info h3{font-size:16px;margin:0 0 7px}
+.profile-info p{font-size:11px;color:var(--muted);margin:4px 0}
+.status{display:inline-block;margin-top:5px;padding:5px 9px;border-radius:20px;background:#173c30;color:#75e0ae;font-size:9px;font-weight:bold}
+.small-btn{
+ padding:9px 12px;border:1px solid var(--gold);
+ border-radius:6px;background:transparent;color:var(--gold2);font-size:10px;
+}
+.small-btn:hover{background:#403720}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.stat{
+ background:linear-gradient(145deg,var(--panel),#111d2c);
+ border:1px solid var(--border);border-radius:9px;padding:18px;transition:.25s;
+}
+.stat:hover{transform:translateY(-5px);border-color:var(--gold)}
+.stat-icon{font-size:22px;color:var(--gold)}
+.stat h3{font-size:27px;color:var(--gold2);margin:13px 0 5px}
+.stat p{font-size:10px;color:var(--muted);margin:0}
+
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.panel,.page-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:9px;padding:19px;margin-bottom:16px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.panel-head h3{font-size:12px;margin:0}
+.panel-head span{font-size:9px;color:var(--gold)}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.8;border:1px dashed var(--border);border-radius:7px}
+.notice-item{padding:12px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;font-size:11px}
+.notice-item:last-child{border:0}
+.notice-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--gold);margin-top:4px}
+.notice-item p{color:var(--muted);margin:5px 0 0;line-height:1.6}
+.clock{font-size:32px;color:var(--gold2);margin:10px 0}
+.date-text{font-size:11px;color:var(--muted)}
+
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.info-item{padding:13px;background:#111d2c;border:1px solid var(--border);border-radius:7px}
+.info-item small{display:block;color:var(--muted);font-size:9px;margin-bottom:7px}
+.info-item strong{font-size:12px;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:11px}
+th{color:var(--gold);font-size:10px}
+td{color:#d6deea}
+.record-card{padding:13px 0;border-bottom:1px solid var(--border);font-size:11px}
+.record-card:last-child{border:0}
+.record-card strong{color:var(--gold2)}
+.record-card p{color:var(--muted);line-height:1.6;margin:5px 0}
+
+.awards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.award-card{
+ background:linear-gradient(145deg,#302b20,#172538);
+ border:1px solid #80683b;border-radius:10px;padding:19px;
+ text-align:center;transition:.25s;
+}
+.award-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px #0005}
+.award-icon{font-size:32px;color:var(--gold2)}
+.award-card small{display:block;color:var(--gold);font-size:9px;letter-spacing:1px;margin:12px 0}
+.award-card h3{font-size:13px;margin:7px 0}
+.award-card p{font-size:10px;color:var(--muted);line-height:1.6}
+.award-month{font-size:10px;color:var(--gold2);margin-top:10px}
+
+.footer{text-align:center;padding:23px;color:#718095;font-size:9px;border-top:1px solid var(--border);margin-top:20px}
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:200;
+ background:#26384c;border:1px solid var(--gold);
+ color:white;padding:14px 18px;border-radius:8px;font-size:11px;
+ box-shadow:0 10px 30px #0008;animation:enter .25s ease;
+}
+.overlay{display:none}
+
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .columns{grid-template-columns:1fr}
+ .awards-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);width:270px}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:90}
+ .main{margin-left:0}
+ .mobile-menu{display:block}
+ .topbar{padding:12px}
+ .topbar h1{font-size:12px}
+ .member-tag{font-size:9px;padding:8px}
+ .content{padding:16px 12px}
+ .hero{padding:20px}
+ .hero h2{font-size:20px}
+ .hero-mark{font-size:40px}
+ .profile-card{align-items:flex-start;flex-wrap:wrap;padding:14px}
+ .profile-photo{width:65px;height:65px}
+ .profile-info h3{font-size:14px}
+ .small-btn{margin-left:80px}
+ .stats{gap:9px}
+ .stat{padding:13px}
+ .stat h3{font-size:22px}
+ .stat p{font-size:9px}
+ .page-title h2{font-size:21px}
+}
+@media(max-width:380px){
+ .member-tag{display:none}
+ .info-grid{grid-template-columns:1fr}
+}
+
+/* KEMAS KINI REKA BENTUK: SIDEBAR GELUNGSUR & ANIMASI */
+.sidebar{
+ transform:translateX(-105%);
+ width:285px;
+ box-shadow:24px 0 60px #0008;
+ transition:transform .38s cubic-bezier(.22,.8,.25,1),box-shadow .38s ease;
+}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.overlay.show{
+ display:block;position:fixed;inset:0;z-index:90;
+ background:rgba(2,7,14,.68);
+ backdrop-filter:blur(4px);
+ animation:overlayIn .25s ease both;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.mobile-menu{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:42px;min-height:42px;font-size:19px;
+ box-shadow:0 5px 16px #0003;
+ transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+.mobile-menu:hover{transform:translateY(-2px);background:#354a64;border-color:var(--gold)}
+.mobile-menu:active{transform:scale(.94)}
+.nav{
+ position:relative;overflow:hidden;
+ padding:13px 12px;border-radius:9px;
+ transition:background .22s ease,color .22s ease,transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.nav::before{
+ content:"";position:absolute;left:0;top:20%;bottom:20%;width:3px;
+ background:var(--gold);border-radius:0 4px 4px 0;
+ transform:scaleY(0);transition:transform .22s ease;
+}
+.nav:hover{transform:translateX(5px);background:#29394e;box-shadow:0 5px 16px #0002}
+.nav.active{box-shadow:inset 0 0 0 1px #8b7447,0 6px 18px #0002}
+.nav.active::before{transform:scaleY(1)}
+.portal-link{
+ display:block;padding:13px 12px;margin:5px 0 8px;
+ border:1px solid #80683b;border-radius:9px;
+ background:linear-gradient(110deg,#403720,#272a2c);
+ color:var(--gold2);font-size:11px;font-weight:bold;text-align:center;
+ transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+.portal-link:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 8px 20px #0004}
+.admin-link{border-radius:9px;transition:transform .22s ease,filter .22s ease}
+.admin-link:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.logout{border-radius:9px;transition:transform .22s ease,background .22s ease}
+.logout:hover{transform:translateY(-2px)}
+.topbar{
+ min-height:78px;
+ box-shadow:0 8px 24px #0002;
+}
+.content{padding:clamp(16px,3vw,34px)}
+.page{animation:pageEnter .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pageEnter{
+ from{opacity:0;transform:translate3d(0,16px,0);filter:blur(3px)}
+ to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+.hero,.profile-card,.stat,.panel,.page-card,.award-card{
+ transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.hero{box-shadow:0 14px 34px #0002;overflow:hidden;position:relative}
+.hero::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 20%,#ffffff08 48%,transparent 72%);
+ transform:translateX(-110%);animation:heroShine 8s ease-in-out infinite;
+}
+@keyframes heroShine{0%,65%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+.profile-card{box-shadow:0 10px 28px #0002}
+.profile-card:hover,.panel:hover,.page-card:hover{border-color:#596b82;box-shadow:0 12px 30px #0003}
+.profile-photo{transition:transform .3s ease,box-shadow .3s ease}
+.profile-photo:hover{transform:scale(1.045);box-shadow:0 0 0 5px #d9b86620}
+.stat:hover,.award-card:hover{box-shadow:0 12px 28px #0004}
+.small-btn{transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+.small-btn:hover{transform:translateY(-2px);box-shadow:0 7px 16px #0003}
+.small-btn:active,.nav:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{
+ outline:2px solid var(--gold2);outline-offset:3px;
+}
+@media(max-width:700px){
+ .sidebar{width:min(285px,86vw)}
+ .main{margin-left:0}
+ .topbar{padding:11px 13px}
+ .content{padding:15px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <img src="logo.png" alt="Logo MYMahkota" onerror="this.style.display='none'">
+  <h3>POLIS DIRAJA MYMAHKOTA</h3>
+  <p>PORTAL ANGGOTA</p>
+ </div>
+
+ <div class="menu-title">MENU UTAMA</div>
+ <button class="nav" data-page="utama"><span class="nav-icon">⌂</span> Utama</button>
+ <button class="nav active" data-page="profil"><span class="nav-icon">◉</span> Profil Anggota</button>
+ <button class="nav" data-page="perkhidmatan"><span class="nav-icon">▤</span> Rekod Perkhidmatan</button>
+ <button class="nav" data-page="sijil"><span class="nav-icon">▧</span> Sijil dan Dokumen</button>
+ <button class="nav" data-page="kemahiran"><span class="nav-icon">✧</span> Kemahiran</button>
+ <button class="nav" data-page="prestasi"><span class="nav-icon">◈</span> Prestasi</button>
+
+ <div class="menu-title">KERJAYA</div>
+ <button class="nav" data-page="kenaikan"><span class="nav-icon">↗</span> Kenaikan Pangkat</button>
+ <button class="nav" data-page="latihan"><span class="nav-icon">▣</span> Latihan</button>
+ <button class="nav" data-page="anugerah"><span class="nav-icon">★</span> Anugerah</button>
+ <button class="nav" data-page="tatatertib"><span class="nav-icon">⚑</span> Tatatertib</button>
+
+ <div class="menu-title">MAKLUMAT</div>
+ <button class="nav" data-page="pengumuman"><span class="nav-icon">◉</span> Pengumuman</button>
+ <button class="nav" data-page="notifikasi"><span class="nav-icon">♢</span> Notifikasi</button>
+
+ <div class="menu-title">AKSES PANTAS</div>
+ <a class="portal-link" href="index.html">⌂ KEMBALI KE PORTAL UTAMA</a>
+
+ <div class="menu-title">AKSES KHAS</div>
+ <a class="admin-link" id="adminAccessLink" href="login-pentadbir.html">♛ LOG MASUK PENTADBIR</a>
+ <button class="logout" id="logoutBtn">LOG KELUAR</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="topbar-left">
+  <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+  <div>
+   <h1>PORTAL ANGGOTA MYMAHKOTA</h1>
+   <p>SISTEM PENGURUSAN ANGGOTA</p>
+  </div>
+ </div>
+ <div class="member-tag">
+  <span id="topName">ANGGOTA</span>
+  <small id="topNumber">NO. BADAN: -</small>
+ </div>
+</header>
+
+<div class="content">
+
+<section class="page" id="page-utama" hidden>
+ <div class="hero">
+  <div>
+   <small>PORTAL RASMI ANGGOTA</small>
+   <h2 id="welcomeName">Selamat Datang</h2>
+   <p>Selamat datang ke Dashboard Anggota Polis Diraja MYMahkota.<br>
+   Segala maklumat perkhidmatan anda tersedia di sini.</p>
+  </div>
+  <div class="hero-mark">✦</div>
+ </div>
+
+ <div class="profile-card">
+  <img id="profilePhoto" class="profile-photo" src="" alt="Gambar profil">
+  <div class="profile-info">
+   <h3 id="profileName">Nama Anggota</h3>
+   <p id="profileRank">Pangkat: -</p>
+   <p id="profileNumber">No. Badan: -</p>
+   <span class="status" id="profileStatus">AKTIF</span>
+  </div>
+  <button class="small-btn" onclick="showPage('profil')">LIHAT PROFIL</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">▤</div><h3 id="statService">0</h3><p>REKOD PERKHIDMATAN</p></div>
+  <div class="stat"><div class="stat-icon">▧</div><h3 id="statCertificates">0</h3><p>SIJIL DAN DOKUMEN</p></div>
+  <div class="stat"><div class="stat-icon">▣</div><h3 id="statTraining">0</h3><p>LATIHAN DISERTAI</p></div>
+  <div class="stat"><div class="stat-icon">★</div><h3 id="statAwards">0</h3><p>ANUGERAH DITERIMA</p></div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><h3>ANUGERAH KECEMERLANGAN BULANAN</h3><span id="awardMonth">BULAN INI</span></div>
+  <div class="awards-grid" id="monthlyAwards">
+   <div class="award-card"><div class="award-icon">🏆</div><small>JABATAN TERBAIK</small><h3>Belum diumumkan</h3><p>Menunggu pengumuman pentadbir.</p></div>
+   <div class="award-card"><div class="award-icon">🥇</div><small>UNIT TERBAIK</small><h3>Belum diumumkan</h3><p>Menunggu pengumuman pentadbir.</p></div>
+   <div class="award-card"><div class="award-icon">⭐</div><small>ANGGOTA TERBAIK</small><h3>Belum diumumkan</h3><p>Menunggu pengumuman pentadbir.</p></div>
+  </div>
+ </div>
+
+ <div class="columns">
+  <div>
+   <div class="panel">
+    <div class="panel-head"><h3>AKTIVITI TERKINI</h3><span>REKOD ANDA</span></div>
+    <div id="recentActivities" class="empty">Tiada aktiviti direkodkan buat masa ini.</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>PENGUMUMAN ORGANISASI</h3><span>HEBAHAN</span></div>
+    <div id="recentAnnouncements" class="empty">Tiada pengumuman diterbitkan.</div>
+   </div>
+  </div>
+  <div>
+   <div class="panel">
+    <div class="panel-head"><h3>JAM DAN TARIKH</h3><span>WAKTU TEMPATAN</span></div>
+    <h2 class="clock" id="clock">00:00:00</h2>
+    <p class="date-text" id="todayDate"></p>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>PUSAT NOTIFIKASI</h3><span id="notificationCount">0 NOTIFIKASI</span></div>
+    <div id="recentNotifications" class="empty">Tiada notifikasi baharu.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-profil">
+ <div class="page-title"><small>MAKLUMAT PERIBADI</small><h2>Profil Anggota</h2><p>Maklumat identiti dan perkhidmatan anggota.</p><div class="gold-line"></div></div>
+ <div class="page-card">
+  <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+   <img id="profilePhotoLarge" class="profile-photo" src="" alt="Gambar profil">
+   <div><h3 id="detailName">Nama Anggota</h3><p id="detailNumber">No. Badan: -</p></div>
+  </div>
+  <div style="margin:18px 0">
+   <label class="small-btn" for="photoInput">KEMAS KINI GAMBAR</label>
+   <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  </div>
+  <div class="panel" style="margin-top:18px">
+   <div class="panel-head"><h3>MAKLUMAT IDENTITI ANGGOTA</h3><span>PROFIL RASMI</span></div>
+   <div class="info-grid" id="profileIdentity"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>MAKLUMAT PERKHIDMATAN</h3><span>JAWATAN & PENEMPATAN</span></div>
+   <div class="info-grid" id="profileService"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>RINGKASAN REKOD ANGGOTA</h3><span>STATISTIK PERKHIDMATAN</span></div>
+   <div class="info-grid" id="profileSummary"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>SEJARAH KENAIKAN PANGKAT & PERTUKARAN</h3><span>REKOD KERJAYA</span></div>
+   <div id="careerHistory" class="empty">Tiada rekod kenaikan pangkat atau pertukaran.</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>CATATAN PROFIL</h3><span>MAKLUMAT TAMBAHAN</span></div>
+   <div id="profileNotes" class="empty">Tiada catatan profil.</div>
+  </div>
+  <p style="font-size:10px;color:var(--muted);line-height:1.7">Maklumat profil dipaparkan berdasarkan rekod yang disimpan oleh pihak pentadbiran. Jika terdapat maklumat yang tidak tepat atau belum lengkap, sila hubungi pentadbir untuk kemas kini.</p>
+  <p style="font-size:10px;color:var(--muted);line-height:1.7">Nota: Gambar dalam versi ini disimpan pada peranti/pelayar ini sahaja. Penyimpanan berpusat memerlukan backend.</p>
+ </div>
+</section>
+
+<section class="page" id="page-perkhidmatan" hidden>
+ <div class="page-title"><small>REKOD ANGGOTA</small><h2>Rekod Perkhidmatan</h2><p>Sejarah perkhidmatan anggota.</p><div class="gold-line"></div></div>
+ <div class="page-card" id="serviceRecords"></div>
+</section>
+<section class="page" id="page-sijil" hidden>
+ <div class="page-title"><small>DOKUMEN ANGGOTA</small><h2>Sijil dan Dokumen</h2><p>Senarai sijil serta dokumen berkaitan.</p><div class="gold-line"></div></div>
+ <div class="page-card" id="certificateRecords"></div>
+</section>
+<section class="page" id="page-kemahiran" hidden>
+ <div class="page-title"><small>KEUPAYAAN ANGGOTA</small><h2>Kemahiran</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="skillRecords"></div>
+</section>
+<section class="page" id="page-prestasi" hidden>
+ <div class="page-title"><small>PENILAIAN ANGGOTA</small><h2>Prestasi</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="performanceRecords"></div>
+</section>
+<section class="page" id="page-kenaikan" hidden>
+ <div class="page-title"><small>PERKEMBANGAN KERJAYA</small><h2>Kenaikan Pangkat</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="promotionRecords"></div>
+</section>
+<section class="page" id="page-latihan" hidden>
+ <div class="page-title"><small>PEMBANGUNAN ANGGOTA</small><h2>Latihan</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="trainingRecords"></div>
+</section>
+<section class="page" id="page-anugerah" hidden>
+ <div class="page-title"><small>PENGIKTIRAFAN</small><h2>Anugerah</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="awardRecords"></div>
+ <div class="panel"><div class="panel-head"><h3>ANUGERAH BULANAN</h3></div><div class="awards-grid" id="awardHistory"></div></div>
+</section>
+<section class="page" id="page-tatatertib" hidden>
+ <div class="page-title"><small>REKOD TATATERTIB</small><h2>Tatatertib</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="disciplineRecords"></div>
+</section>
+<section class="page" id="page-pengumuman" hidden>
+ <div class="page-title"><small>HEBAHAN RASMI</small><h2>Pengumuman</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="allAnnouncements"></div>
+</section>
+<section class="page" id="page-notifikasi" hidden>
+ <div class="page-title"><small>MAKLUMAN SISTEM</small><h2>Notifikasi</h2><div class="gold-line"></div></div>
+ <div class="page-card" id="allNotifications"></div>
+</section>
+
+<div class="footer">POLIS DIRAJA MYMAHKOTA · PORTAL ANGGOTA<br>SISTEM ROLEPLAY MYMAHKOTA</div>
+</div>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+"use strict";
+
+const STORE_KEY="MYMAHKOTA_PORTAL_V1";
+const SESSION_KEY="MYMAHKOTA_MEMBER_SESSION";
+const ADMIN_SESSION_KEY="MYMAHKOTA_ADMIN_SESSION";
+
+function updateAdminAccessLink(){
+ const link=document.getElementById("adminAccessLink");
+ if(!link)return;
+ let adminSession=null;
+ try{
+  adminSession=JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)||"null");
+ }catch(e){}
+ if(!adminSession){
+  try{adminSession=JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY)||"null");}catch(e){}
+ }
+ if(adminSession){
+  link.href="pentadbir.html";
+  link.textContent="♛ BUKA PANEL PENTADBIRAN";
+ }else{
+  link.href="login-pentadbir.html";
+  link.textContent="♛ LOG MASUK PENTADBIR";
+ }
+}
+const PHOTO_KEY="MYMAHKOTA_PROFILE_PHOTO";
+
+let db={};
+let member=null;
+let memberNumber="";
+let toastTimer;
+
+function readJSON(storage,key){
+ try{
+  const value=storage.getItem(key);
+  return value?JSON.parse(value):null;
+ }catch(e){return null}
+}
+function getDB(){
+ return readJSON(localStorage,STORE_KEY)||{};
+}
+function getSession(){
+ const saved=readJSON(localStorage,SESSION_KEY);
+ if(saved)return saved;
+
+ // Pindahkan sesi lama daripada sessionStorage ke localStorage.
+ const oldSession=readJSON(sessionStorage,SESSION_KEY);
+ if(oldSession){
+  try{
+   localStorage.setItem(SESSION_KEY,JSON.stringify(oldSession));
+   sessionStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+ }
+ return oldSession;
+}
+function memberID(m){
+ return String(m?.noBadan||m?.idAnggota||m?.nomborBadan||"");
+}
+function getName(){return member.nama||member.name||"Anggota"}
+function getRank(){return member.pangkat||member.jawatan||member.rank||"-"}
+function getDepartment(){return member.jabatan||member.department||"-"}
+function getUnit(){return member.unit||"-"}
+function getStatus(){return member.status||"AKTIF"}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function ownRecords(key){
+ const records=Array.isArray(db[key])?db[key]:[];
+ return records.filter(r=>
+  String(r.noBadan||r.idAnggota||r.nomborBadan||"")===memberNumber
+ );
+}
+
+function findMember(session){
+ if(!session)return null;
+ const number=String(session.noBadan||session.idAnggota||"");
+ if(!number)return null;
+ return (Array.isArray(db.members)?db.members:[])
+  .find(m=>memberID(m)===number)||null;
+}
+
+function showToast(message){
+ const toast=document.getElementById("toast");
+ toast.textContent=message;
+ toast.hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.hidden=true,3000);
+}
+
+function setPhoto(photo){
+ const fallback="data:image/svg+xml;charset=UTF-8,"+
+ encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#26384c"/><circle cx="60" cy="43" r="21" fill="#d9b866"/><path d="M20 112c3-29 20-43 40-43s37 14 40 43" fill="#d9b866"/></svg>');
+ const src=photo||fallback;
+ document.getElementById("profilePhoto").src=src;
+ document.getElementById("profilePhotoLarge").src=src;
+}
+
+function animateNumber(id,target){
+ const el=document.getElementById(id);
+ const end=Number(target)||0;
+ let current=0;
+ const step=Math.max(1,Math.ceil(end/20));
+ const timer=setInterval(()=>{
+  current=Math.min(end,current+step);
+  el.textContent=current;
+  if(current>=end)clearInterval(timer);
+ },35);
+}
+
+function renderList(containerID,records,emptyText){
+ const el=document.getElementById(containerID);
+ if(!records.length){
+  el.innerHTML='<div class="empty">'+escapeHTML(emptyText)+'</div>';
+  return;
+ }
+ el.innerHTML=records.map(r=>{
+  const title=r.tajuk||r.nama||r.name||r.jenis||r.perkara||"Rekod";
+  const date=r.tarikh||r.date||r.tahun||"";
+  const detail=r.keterangan||r.catatan||r.penerangan||r.status||"";
+  return '<div class="record-card"><strong>'+escapeHTML(title)+
+   '</strong><p>'+escapeHTML(detail)+'</p><small style="color:var(--muted)">'+
+   escapeHTML(date)+'</small></div>';
+ }).join("");
+}
+
+function renderProfile(){
+ const putGrid=(id,items)=>{
+  const el=document.getElementById(id);
+  el.innerHTML=items.map(([k,v])=>
+   '<div class="info-item"><small>'+escapeHTML(k)+'</small><strong>'+escapeHTML(v||"-")+'</strong></div>'
+  ).join("");
+ };
+ const joined=member.tarikhMenyertai||member.tarikhLantikan||member.tarikhMulaBerkhidmat||"-";
+ const identity=[
+  ["Nama penuh",getName()],
+  ["Nombor badan",memberNumber],
+  ["Status anggota",getStatus()],
+  ["Tarikh menyertai",joined],
+  ["Rujukan profil",member.rujukan||member.idProfil||"-"],
+  ["Kemaskini terakhir",member.updatedAt||member.tarikhKemaskini||"-"]
+ ];
+ const service=[
+  ["Pangkat semasa",getRank()],
+  ["Jawatan",member.jawatan||"-"],
+  ["Jabatan",getDepartment()],
+  ["Unit / Bahagian",getUnit()],
+  ["Status perkhidmatan",getStatus()],
+  ["Catatan penempatan",member.catatanPenempatan||"-"]
+ ];
+ const count=(key)=>ownRecords(key).length;
+ const certCount=count("certificates")+count("documents");
+ const summary=[
+  ["Rekod perkhidmatan",String(count("serviceRecords"))],
+  ["Sijil dan dokumen",String(certCount)],
+  ["Latihan disertai",String(count("trainingRecords"))],
+  ["Anugerah diterima",String(count("awards"))],
+  ["Rekod kemahiran",String(count("skills"))],
+  ["Rekod prestasi",String(count("performance"))],
+  ["Rekod kenaikan pangkat",String((Array.isArray(db.careerChanges)?db.careerChanges:[]).filter(r=>String(r.noBadan||r.idAnggota||r.nomborBadan||"")===memberNumber && /pangkat/i.test(String(r.jenisPerubahan||""))).length)],
+  ["Rekod tatatertib",String(count("discipline"))]
+ ];
+ putGrid("profileIdentity",identity);
+ putGrid("profileService",service);
+ putGrid("profileSummary",summary);
+
+ const changes=(Array.isArray(db.careerChanges)?db.careerChanges:[])
+  .filter(r=>String(r.noBadan||r.idAnggota||r.nomborBadan||"")===memberNumber)
+  .slice().sort((a,b)=>String(b.tarikh||"").localeCompare(String(a.tarikh||"")));
+ const history=document.getElementById("careerHistory");
+ if(!changes.length){
+  history.innerHTML='<div class="empty">Tiada rekod kenaikan pangkat atau pertukaran direkodkan.</div>';
+ }else{
+  history.innerHTML=changes.map(r=>{
+   const lines=[];
+   if(r.pangkatBaharu)lines.push("Pangkat: "+(r.pangkatLama||"-")+" → "+r.pangkatBaharu);
+   if(r.jawatanBaharu)lines.push("Jawatan: "+(r.jawatanLama||"-")+" → "+r.jawatanBaharu);
+   if(r.jabatanBaharu)lines.push("Jabatan: "+(r.jabatanLama||"-")+" → "+r.jabatanBaharu);
+   if(r.unitBaharu)lines.push("Unit: "+(r.unitLama||"-")+" → "+r.unitBaharu);
+   const detail=lines.length?lines.join(" | "):"Butiran perubahan tidak dinyatakan.";
+   return '<div class="record-card"><strong>'+escapeHTML(r.jenisPerubahan||"Perubahan perkhidmatan")+'</strong><p>'+escapeHTML(detail)+'</p><p>'+escapeHTML(r.sebab||"")+'</p><small style="color:var(--muted)">Tarikh kuat kuasa: '+escapeHTML(r.tarikh||"-")+' · Pegawai pelulus: '+escapeHTML(r.pegawaiPelulus||"-")+'</small></div>';
+  }).join("");
+ }
+ const notes=document.getElementById("profileNotes");
+ notes.innerHTML=member.catatan
+  ?'<div class="record-card">'+escapeHTML(member.catatan)+'</div>'
+  :'<div class="empty">Tiada catatan profil daripada pihak pentadbiran.</div>';
+}
+
+function renderAnnouncements(){
+ const announcements=(Array.isArray(db.announcements)?db.announcements:[])
+  .filter(a=>String(a.status||"").toUpperCase()==="DITERBITKAN");
+ const html=announcements.slice().reverse().map(a=>
+  '<div class="notice-item"><span class="notice-dot"></span><div><strong>'+
+  escapeHTML(a.tajuk||a.title||"Pengumuman")+'</strong><p>'+
+  escapeHTML(a.keterangan||a.kandungan||a.content||"")+'</p><small>'+
+  escapeHTML(a.tarikh||a.date||"")+'</small></div></div>'
+ ).join("");
+ document.getElementById("recentAnnouncements").innerHTML=
+  html||'<div class="empty">Tiada pengumuman diterbitkan.</div>';
+ document.getElementById("allAnnouncements").innerHTML=
+  html||'<div class="empty">Tiada pengumuman diterbitkan.</div>';
+}
+
+function renderNotifications(){
+ const notifications=Array.isArray(db.notifications)?db.notifications:[];
+ const mine=notifications.filter(n=>
+  !n.noBadan&&!n.idAnggota||
+  String(n.noBadan||n.idAnggota)===memberNumber
+ );
+ const html=mine.slice().reverse().map(n=>
+  '<div class="notice-item"><span class="notice-dot"></span><div><strong>'+
+  escapeHTML(n.tajuk||n.title||"Notifikasi")+'</strong><p>'+
+  escapeHTML(n.keterangan||n.mesej||n.message||"")+'</p></div></div>'
+ ).join("");
+ const empty='<div class="empty">Tiada notifikasi baharu.</div>';
+ document.getElementById("recentNotifications").innerHTML=html||empty;
+ document.getElementById("allNotifications").innerHTML=html||empty;
+ document.getElementById("notificationCount").textContent=mine.length+" NOTIFIKASI";
+}
+
+function renderMonthlyAwards(){
+ const all=Array.isArray(db.monthlyAwards)?db.monthlyAwards:[];
+ const now=new Date();
+ const monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ const current=all.filter(a=>a.bulan===monthKey||a.month===monthKey);
+ const types=[
+  {type:"jabatan",title:"JABATAN TERBAIK",icon:"🏆"},
+  {type:"unit",title:"UNIT TERBAIK",icon:"🥇"},
+  {type:"anggota",title:"ANGGOTA TERBAIK",icon:"⭐"}
+ ];
+ const cards=types.map(t=>{
+  const a=current.find(x=>
+   String(x.kategori||x.type||"").toLowerCase()===t.type
+  );
+  const winner=a?(a.pemenang||a.nama||a.namaJabatan||a.namaUnit||"Pemenang"): "Belum diumumkan";
+  const detail=a?(a.alasan||a.keterangan||a.sebab||"Pengiktirafan bulanan"):"Menunggu pengumuman pentadbir.";
+  return '<div class="award-card"><div class="award-icon">'+t.icon+
+   '</div><small>'+t.title+'</small><h3>'+escapeHTML(winner)+
+   '</h3><p>'+escapeHTML(detail)+'</p><div class="award-month">'+
+   escapeHTML(a?(a.bulan||a.month):"BELUM DIUMUMKAN")+'</div></div>';
+ }).join("");
+ document.getElementById("monthlyAwards").innerHTML=cards;
+ document.getElementById("awardHistory").innerHTML=
+  all.length?all.slice().reverse().map(a=>
+   '<div class="award-card"><div class="award-icon">🏅</div><small>'+
+   escapeHTML(a.kategori||a.type||"ANUGERAH")+'</small><h3>'+
+   escapeHTML(a.pemenang||a.nama||"Pemenang")+'</h3><p>'+
+   escapeHTML(a.alasan||a.keterangan||"")+'</p><div class="award-month">'+
+   escapeHTML(a.bulan||a.month||"")+'</div></div>'
+  ).join(""):'<div class="empty">Belum ada rekod anugerah bulanan.</div>';
+ const monthName=now.toLocaleDateString("ms-MY",{month:"long",year:"numeric"});
+ document.getElementById("awardMonth").textContent=monthName.toUpperCase();
+}
+
+function renderActivities(){
+ const keys=["serviceRecords","certificates","trainingRecords","awards","performance"];
+ let all=[];
+ keys.forEach(k=>ownRecords(k).forEach(r=>all.push(r)));
+ all=all.slice(-6).reverse();
+ renderList("recentActivities",all,"Tiada aktiviti direkodkan buat masa ini.");
+}
+
+function renderDashboard(){
+ const name=getName();
+ document.getElementById("topName").textContent=name.toUpperCase();
+ document.getElementById("topNumber").textContent="NO. BADAN: "+memberNumber;
+ document.getElementById("welcomeName").textContent="Selamat Datang, "+name;
+ document.getElementById("profileName").textContent=name;
+ document.getElementById("profileRank").textContent="Pangkat: "+getRank();
+ document.getElementById("profileNumber").textContent="No. Badan: "+memberNumber;
+ document.getElementById("profileStatus").textContent=getStatus();
+ document.getElementById("detailName").textContent=name;
+ document.getElementById("detailNumber").textContent="No. Badan: "+memberNumber;
+
+ const photo=localStorage.getItem("MYMAHKOTA_PROFILE_PHOTO_"+memberNumber)||
+             member.gambarProfil||member.photo||"";
+ setPhoto(photo);
+
+ const services=ownRecords("serviceRecords");
+ const certificates=ownRecords("certificates").concat(ownRecords("documents"));
+ const trainings=ownRecords("trainingRecords");
+ const awards=ownRecords("awards");
+
+ animateNumber("statService",services.length);
+ animateNumber("statCertificates",certificates.length);
+ animateNumber("statTraining",trainings.length);
+ animateNumber("statAwards",awards.length);
+
+ renderProfile();
+ renderList("serviceRecords",services,"Tiada rekod perkhidmatan.");
+ renderList("certificateRecords",certificates,"Tiada sijil atau dokumen.");
+ renderList("skillRecords",ownRecords("skills"),"Tiada rekod kemahiran.");
+ renderList("performanceRecords",ownRecords("performance"),"Tiada rekod prestasi.");
+ renderList("promotionRecords",ownRecords("promotions"),"Tiada rekod kenaikan pangkat.");
+ renderList("trainingRecords",trainings,"Tiada rekod latihan.");
+ renderList("awardRecords",awards,"Tiada rekod anugerah.");
+ renderList("disciplineRecords",ownRecords("discipline"),"Tiada rekod tatatertib.");
+
+ renderAnnouncements();
+ renderNotifications();
+ renderMonthlyAwards();
+ renderActivities();
+}
+
+function startClock(){
+ function update(){
+  const now=new Date();
+  document.getElementById("clock").textContent=
+   now.toLocaleTimeString("ms-MY",{hour12:false});
+  document.getElementById("todayDate").textContent=
+   now.toLocaleDateString("ms-MY",{
+    weekday:"long",day:"numeric",month:"long",year:"numeric"
+   });
+ }
+ update();
+ setInterval(update,1000);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.hidden=true);
+ const target=document.getElementById("page-"+page);
+ if(!target)return;
+ target.hidden=false;
+ target.classList.remove("page");
+ void target.offsetWidth;
+ target.classList.add("page");
+
+ document.querySelectorAll(".nav").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page)
+ );
+ toggleMenu(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav").forEach(button=>{
+ button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+function toggleMenu(forceClose=false){
+ const sidebar=document.getElementById("sidebar");
+ const overlay=document.getElementById("overlay");
+ if(forceClose){
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+  return;
+ }
+ sidebar.classList.toggle("open");
+ overlay.classList.toggle("show");
+}
+
+document.getElementById("photoInput").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showToast("Sila gunakan gambar JPG, PNG atau WEBP.");
+  return;
+ }
+ if(file.size>2*1024*1024){
+  showToast("Saiz gambar maksimum ialah 2MB.");
+  return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   localStorage.setItem("MYMAHKOTA_PROFILE_PHOTO_"+memberNumber,reader.result);
+   setPhoto(reader.result);
+   showToast("Gambar profil dikemas kini pada peranti ini.");
+  }catch(e){
+   showToast("Storan pelayar tidak mencukupi untuk gambar ini.");
+  }
+ };
+ reader.readAsDataURL(file);
+});
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+ if(!confirm("Adakah anda pasti mahu log keluar?"))return;
+ localStorage.removeItem(SESSION_KEY);
+ sessionStorage.removeItem(SESSION_KEY);
+ location.replace("anggota.html");
+});
+
+function initialise(){
+ updateAdminAccessLink();
+ db=getDB();
+ const session=getSession();
+ if(!session){
+  location.replace("anggota.html");
+  return;
+ }
+
+ member=findMember(session);
+ if(!member||String(member.status||"").toUpperCase()!=="AKTIF"){
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  location.replace("anggota.html");
+  return;
+ }
+
+ memberNumber=memberID(member);
+
+ // Sesi kekal pada peranti ini.
+ localStorage.setItem(SESSION_KEY,JSON.stringify({
+  noBadan:memberNumber,
+  nama:member.nama||session.nama||"",
+  loginAt:session.loginAt||new Date().toISOString()
+ }));
+
+ renderDashboard();
+ startClock();
+}
+
+window.addEventListener("pageshow",updateAdminAccessLink);
+window.addEventListener("storage",event=>{
+ if(event.key===ADMIN_SESSION_KEY)updateAdminAccessLink();
+});
+
+initialise();
+</script>
+</body>
+</html>

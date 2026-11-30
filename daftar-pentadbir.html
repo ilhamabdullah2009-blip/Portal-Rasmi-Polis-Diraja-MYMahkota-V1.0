@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pendaftaran Pentadbir | Polis Diraja MYMahkota</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at 15% 15%, #26364d, transparent 35%),
+        radial-gradient(circle at 85% 85%, #493719, transparent 30%),
+        #080d16;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.background-glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: #d4ad60;
+    filter: blur(150px);
+    opacity: 0.12;
+    animation: float 7s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes float {
+    from { transform: translate(-80px, -50px); }
+    to { transform: translate(100px, 70px); }
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    background: rgba(13, 21, 33, 0.97);
+    border: 1px solid rgba(220, 185, 111, 0.35);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.55);
+    animation: appear 0.8s ease;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* PANEL KIRI */
+
+.brand-panel {
+    padding: 45px;
+    background: linear-gradient(145deg, #1b2b40, #101722);
+    border-right: 1px solid rgba(220,185,111,0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.logo-container {
+    width: 155px;
+    height: 155px;
+    margin-bottom: 25px;
+    animation: logoFloat 4s ease-in-out infinite;
+}
+
+.logo-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.4));
+}
+
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+.eyebrow {
+    color: #d8b873;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.brand-panel h1 {
+    font-family: Georgia, serif;
+    font-size: 39px;
+    line-height: 1.15;
+    margin: 18px 0;
+}
+
+.brand-panel h1 span {
+    color: #e4c783;
+}
+
+.brand-panel p {
+    color: #aab5c4;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.gold-line {
+    width: 65px;
+    height: 3px;
+    background: #d8b873;
+    margin: 28px 0 15px;
+}
+
+/* PANEL PENDAFTARAN */
+
+.register-panel {
+    padding: 40px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.back {
+    color: #aab5c4;
+    text-decoration: none;
+    font-size: 12px;
+    margin-bottom: 28px;
+    transition: 0.3s;
+}
+
+.back:hover {
+    color: #e4c783;
+    transform: translateX(-4px);
+}
+
+.register-panel h2 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    margin: 10px 0;
+}
+
+.description {
+    color: #9ca8b7;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 13px;
+}
+
+label {
+    display: block;
+    color: #d9dce2;
+    font-size: 12px;
+    margin: 13px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 9px;
+    border: 1px solid #344154;
+    background: #090f18;
+    color: white;
+    font-size: 13px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #d8b873;
+    box-shadow: 0 0 0 3px rgba(216,184,115,0.12);
+    transform: translateY(-2px);
+}
+
+.register-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #b58e4e, #efd69b);
+    color: #17130b;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.register-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 25px rgba(216,184,115,0.25);
+}
+
+.notice {
+    margin-top: 18px;
+    padding: 13px;
+    background: rgba(216,184,115,0.08);
+    border: 1px solid rgba(216,184,115,0.2);
+    border-radius: 9px;
+    color: #c9b88f;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.message {
+    font-size: 12px;
+    margin-top: 12px;
+    min-height: 18px;
+    color: #e4c783;
+    line-height: 1.6;
+}
+
+.message.error {
+    color: #ff9292;
+}
+
+.message.success {
+    color: #8be0aa;
+}
+
+.login-link {
+    margin-top: 20px;
+    color: #9ca8b7;
+    font-size: 12px;
+}
+
+.login-link a {
+    color: #e4c783;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* TELEFON */
+
+@media(max-width: 720px) {
+    .container {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+    }
+
+    .brand-panel {
+        padding: 30px;
+        border-right: none;
+        border-bottom: 1px solid rgba(220,185,111,0.2);
+    }
+
+    .brand-panel h1 {
+        font-size: 33px;
+    }
+
+    .logo-container {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 18px;
+    }
+
+    .register-panel {
+        padding: 30px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+
+<div class="container">
+
+    <section class="brand-panel">
+
+        <div class="logo-container">
+            <img src="logo.png"
+                 alt="Logo Polis Diraja MYMahkota">
+        </div>
+
+        <div class="eyebrow">
+            POLIS DIRAJA MYMAHKOTA
+        </div>
+
+        <h1>
+            Pendaftaran<br>
+            <span>Pentadbir</span>
+        </h1>
+
+        <p>
+            Permohonan akaun pentadbir baharu
+            Portal Rasmi Polis Diraja MYMahkota.
+        </p>
+
+        <div class="gold-line"></div>
+
+        <p>
+            Setiap permohonan perlu mendapat
+            kelulusan Pentadbir Utama G2002.
+        </p>
+
+    </section>
+
+    <section class="register-panel">
+
+        <a href="login-pentadbir.html" class="back">
+            ← Kembali ke Log Masuk
+        </a>
+
+        <div class="eyebrow">
+            PERMOHONAN AKAUN
+        </div>
+
+        <h2>Daftar Pentadbir</h2>
+
+        <p class="description">
+            Lengkapkan maklumat untuk menghantar
+            permohonan pendaftaran.
+        </p>
+
+        <form id="registerForm">
+
+            <label for="fullName">Nama Penuh</label>
+
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Masukkan nama penuh"
+                maxlength="100"
+                required
+            >
+
+            <label for="adminId">ID Pentadbir</label>
+
+            <input
+                type="text"
+                id="adminId"
+                placeholder="Contoh: A1001"
+                maxlength="24"
+                required
+            >
+
+            <label for="password">Kata Laluan Permohonan</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Minimum 10 aksara"
+                minlength="10"
+                required
+            >
+
+            <label for="confirmPassword">Sahkan Kata Laluan</label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Masukkan semula kata laluan"
+                minlength="10"
+                required
+            >
+
+            <button type="submit" class="register-button">
+                HANTAR PERMOHONAN
+            </button>
+
+            <div class="message" id="message"></div>
+
+        </form>
+
+        <div class="notice">
+            <strong>MAKLUMAN KELULUSAN</strong><br>
+            Permohonan anda akan berstatus
+            MENUNGGU KELULUSAN. Hanya Pentadbir
+            Utama G2002 boleh meluluskan atau
+            menolak permohonan.
+        </div>
+
+        <div class="login-link">
+            Sudah mempunyai akaun?
+            <a href="login-pentadbir.html">Log Masuk</a>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+const STORAGE_KEY = "MYMAHKOTA_ADMIN_ACCOUNTS_V1";
+
+function getAccounts() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+document.getElementById("registerForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const fullName = document
+        .getElementById("fullName")
+        .value.trim();
+
+    const adminId = document
+        .getElementById("adminId")
+        .value.trim().toUpperCase();
+
+    const password = document
+        .getElementById("password")
+        .value;
+
+    const confirmPassword = document
+        .getElementById("confirmPassword")
+        .value;
+
+    const message = document.getElementById("message");
+
+    message.className = "message";
+    message.textContent = "";
+
+    if (!/^[A-Z0-9-]{3,24}$/.test(adminId)) {
+        message.textContent =
+            "ID mesti mengandungi 3 hingga 24 aksara huruf, nombor atau tanda -.";
+        message.className = "message error";
+        return;
+    }
+
+    if (adminId === "G2002") {
+        message.textContent =
+            "ID G2002 dikhaskan untuk Pentadbir Utama.";
+        message.className = "message error";
+        return;
+    }
+
+    if (fullName.length < 3) {
+        message.textContent =
+            "Sila masukkan nama penuh yang sah.";
+        message.className = "message error";
+        return;
+    }
+
+    if (password.length < 10) {
+        message.textContent =
+            "Kata laluan mestilah sekurang-kurangnya 10 aksara.";
+        message.className = "message error";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.textContent =
+            "Kata laluan tidak sepadan.";
+        message.className = "message error";
+        return;
+    }
+
+    const accounts = getAccounts();
+
+    const exists = accounts.some(account =>
+        String(account.adminId).toUpperCase() === adminId
+    );
+
+    if (exists) {
+        message.textContent =
+            "ID pentadbir ini telah digunakan.";
+        message.className = "message error";
+        return;
+    }
+
+    const newAccount = {
+        adminId: adminId,
+        fullName: fullName,
+        password: password,
+        role: "ADMIN",
+        status: "MENUNGGU KELULUSAN",
+        mustChangePassword: false,
+        createdAt: new Date().toISOString()
+    };
+
+    accounts.push(newAccount);
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(accounts)
+        );
+    } catch (error) {
+        message.textContent =
+            "Data tidak dapat disimpan dalam pelayar ini.";
+        message.className = "message error";
+        return;
+    }
+
+    message.textContent =
+        "Permohonan berjaya dihantar! Status: MENUNGGU KELULUSAN G2002.";
+
+    message.className = "message success";
+
+    document.getElementById("registerForm").reset();
+
+});
+
+</script>
+
+</body>
+</html>

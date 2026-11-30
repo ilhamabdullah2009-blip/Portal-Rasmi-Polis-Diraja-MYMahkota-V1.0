@@ -1,0 +1,1244 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#111111">
+<title>Aduan Awam | Polis Diraja MYMahkota</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+.complaint-page {
+    background: #f3f3f3;
+    min-height: 100vh;
+    padding: 65px 20px;
+}
+
+.complaint-container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.complaint-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.complaint-heading h2 {
+    color: #171717;
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.complaint-heading p {
+    color: #666;
+    line-height: 1.8;
+}
+
+.complaint-card {
+    background: white;
+    padding: 40px;
+    border-top: 5px solid #b9974b;
+    box-shadow: 0 8px 30px rgba(0,0,0,.07);
+}
+
+.notice {
+    background: #fff8e8;
+    border-left: 4px solid #b9974b;
+    padding: 16px;
+    margin-bottom: 28px;
+    color: #66552e;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.form-section-title {
+    color: #98783c;
+    font-size: 13px;
+    letter-spacing: 1px;
+    font-weight: bold;
+    border-bottom: 1px solid #e8e1d3;
+    padding-bottom: 12px;
+    margin: 30px 0 22px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    color: #222;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.form-group label span {
+    color: #b9974b;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    font-family: inherit;
+    font-size: 14px;
+    border-radius: 4px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #b9974b;
+    background: white;
+}
+
+.form-group textarea {
+    min-height: 155px;
+    resize: vertical;
+}
+
+.form-help {
+    font-size: 11px;
+    color: #777;
+    margin-top: 7px;
+    line-height: 1.6;
+}
+
+.submit-complaint {
+    width: 100%;
+    padding: 17px;
+    background: #b9974b;
+    color: white;
+    border: none;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 3px;
+    transition: .3s;
+}
+
+.submit-complaint:hover {
+    background: #927335;
+}
+
+.submit-complaint:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #927335;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* SUCCESS */
+
+.result-box {
+    display: none;
+    background: #fff;
+    border-top: 5px solid #39865b;
+    padding: 35px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 30px #0000000d;
+    text-align: center;
+}
+
+.result-icon {
+    width: 65px;
+    height: 65px;
+    background: #e4f5e9;
+    color: #27804c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    font-size: 30px;
+}
+
+.result-box h3 {
+    color: #287a48;
+    margin-bottom: 12px;
+}
+
+.reference-number {
+    background: #f5f1e7;
+    padding: 16px;
+    margin: 20px 0;
+    color: #876b34;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+.copy-reference {
+    border: 1px solid #b9974b;
+    background: white;
+    color: #927335;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* STATUS CHECK */
+
+.status-section {
+    background: white;
+    padding: 30px;
+    margin-top: 35px;
+    border-top: 4px solid #333;
+    box-shadow: 0 5px 20px #0000000a;
+}
+
+.status-section h3 {
+    color: #222;
+    margin-top: 0;
+}
+
+.status-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.status-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #ddd;
+}
+
+.status-form button {
+    background: #222;
+    color: white;
+    border: none;
+    padding: 0 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.status-result {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: #f7f7f7;
+    border-left: 4px solid #b9974b;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #fff0cc;
+    color: #856326;
+    font-size: 11px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.status-badge.selesai {
+    background: #dff3e5;
+    color: #237543;
+}
+
+.status-badge.ditolak {
+    background: #f9dddd;
+    color: #a12d2d;
+}
+
+.status-badge.siasatan {
+    background: #e1eaff;
+    color: #345c9b;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+    .complaint-page {
+        padding: 40px 12px;
+    }
+
+    .complaint-card {
+        padding: 22px 17px;
+    }
+
+    .complaint-heading h2 {
+        font-size: 25px;
+    }
+
+    .status-section {
+        padding: 22px 17px;
+    }
+
+    .status-form {
+        flex-direction: column;
+    }
+
+    .status-form button {
+        padding: 14px;
+    }
+
+    .result-box {
+        padding: 25px 15px;
+    }
+}
+
+/* =========================================
+   REKAAN PREMIUM MYMAHKOTA — ADUAN AWAM
+   Lapisan reka bentuk baharu; fungsi asal dikekalkan.
+========================================= */
+:root {
+    --complaint-navy: #0b1422;
+    --complaint-panel: #142238;
+    --complaint-panel-2: #1a2b43;
+    --complaint-gold: #d8b76b;
+    --complaint-gold-light: #f1d99d;
+    --complaint-muted: #aebbd0;
+}
+body {
+    background: #0b111b;
+}
+.complaint-page {
+    min-height: 100vh;
+    padding: 72px 20px 85px;
+    color: #f5f2e9;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(216,183,107,.15), transparent 42%),
+      linear-gradient(180deg, #0b1422 0%, #101d2e 52%, #0b1422 100%);
+    position: relative;
+    overflow: hidden;
+}
+.complaint-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+.complaint-container {
+    max-width: 960px;
+    position: relative;
+    z-index: 1;
+}
+.complaint-heading {
+    margin-bottom: 38px;
+}
+.complaint-heading .section-label {
+    color: var(--complaint-gold);
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.complaint-heading h2 {
+    color: #fff;
+    font-size: clamp(30px, 5vw, 46px);
+    letter-spacing: 1.5px;
+    margin: 13px 0;
+}
+.complaint-heading p {
+    color: #bdc9d8;
+    max-width: 690px;
+    margin: 18px auto 0;
+    line-height: 1.9;
+    font-size: 14px;
+}
+.complaint-heading .gold-divider {
+    width: 82px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--complaint-gold), #fff0c4, var(--complaint-gold), transparent);
+}
+.complaint-card,
+.status-section,
+.result-box {
+    color: #eef2f7;
+    background: linear-gradient(145deg, rgba(25,42,64,.98), rgba(14,27,44,.99));
+    border: 1px solid #3a4b63;
+    border-top: 3px solid var(--complaint-gold);
+    border-radius: 16px;
+    box-shadow: 0 24px 65px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.complaint-card {
+    padding: clamp(22px, 4vw, 42px);
+}
+.notice {
+    color: #e7d6ad;
+    background: rgba(216,183,107,.09);
+    border: 1px solid rgba(216,183,107,.28);
+    border-left: 4px solid var(--complaint-gold);
+    border-radius: 9px;
+    padding: 17px 19px;
+    margin-bottom: 28px;
+    line-height: 1.85;
+}
+.form-section-title {
+    color: var(--complaint-gold-light);
+    border-bottom: 1px solid #43536a;
+    padding: 0 0 13px;
+    margin: 34px 0 23px;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+.form-group {
+    margin-bottom: 23px;
+}
+.form-group label {
+    color: #f0f3f8;
+    font-size: 13px;
+    letter-spacing: .2px;
+}
+.form-group label span {
+    color: #e4bd68;
+}
+.form-group input,
+.form-group select,
+.form-group textarea,
+.status-form input {
+    color: #f6f7fa;
+    background: #0e1928;
+    border: 1px solid #40516a;
+    border-radius: 8px;
+    padding: 15px 16px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.status-form input::placeholder {
+    color: #8291a5;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.status-form input:focus {
+    outline: none;
+    border-color: var(--complaint-gold);
+    background: #111f31;
+    box-shadow: 0 0 0 3px rgba(216,183,107,.12);
+}
+.form-group select option {
+    color: #fff;
+    background: #142238;
+}
+.form-group input[type="file"] {
+    padding: 11px;
+    color: #b8c5d6;
+}
+.form-group input[type="file"]::file-selector-button {
+    border: 1px solid #9b814b;
+    border-radius: 6px;
+    padding: 9px 13px;
+    margin-right: 12px;
+    color: #171b22;
+    background: var(--complaint-gold);
+    font-weight: 700;
+    cursor: pointer;
+}
+.form-group textarea {
+    min-height: 175px;
+}
+.form-help {
+    color: #9eacc0;
+    font-size: 11px;
+}
+.submit-complaint {
+    color: #171b22;
+    background: linear-gradient(110deg, #c5a45c, #f0d99e, #c5a45c);
+    background-size: 200% auto;
+    border-radius: 8px;
+    padding: 18px;
+    font-size: 12px;
+    letter-spacing: 1.7px;
+    box-shadow: 0 9px 24px rgba(0,0,0,.2);
+    transition: transform .2s, background-position .4s, box-shadow .2s;
+}
+.submit-complaint:hover {
+    color: #111;
+    background-position: right center;
+    transform: translateY(-2px);
+    box-shadow: 0 13px 30px rgba(0,0,0,.3);
+}
+.submit-complaint:disabled {
+    color: #333;
+}
+.result-box {
+    border-top-color: #5dbb83;
+    border-radius: 15px;
+}
+.result-icon {
+    color: #a7e5bb;
+    background: rgba(62,166,104,.16);
+    border: 1px solid rgba(103,205,143,.4);
+}
+.result-box h3 {
+    color: #b9ebca;
+    letter-spacing: .6px;
+}
+.reference-number {
+    color: var(--complaint-gold-light);
+    background: #0d1928;
+    border: 1px dashed #947a46;
+    border-radius: 8px;
+}
+.copy-reference {
+    color: var(--complaint-gold-light);
+    background: transparent;
+    border: 1px solid #9e824a;
+    border-radius: 7px;
+    padding: 11px 18px;
+}
+.copy-reference:hover {
+    background: rgba(216,183,107,.12);
+}
+.status-section {
+    padding: clamp(22px, 4vw, 32px);
+    margin-top: 28px;
+    border-top-color: #71839c;
+}
+.status-section h3 {
+    color: #fff;
+    letter-spacing: .6px;
+}
+.status-section p {
+    color: #b4c1d1;
+    line-height: 1.8;
+    font-size: 13px;
+}
+.status-form {
+    gap: 12px;
+}
+.status-form input {
+    min-height: 49px;
+}
+.status-form button {
+    color: #151a22;
+    background: var(--complaint-gold);
+    border-radius: 7px;
+    padding: 0 22px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    transition: .2s;
+}
+.status-form button:hover {
+    background: var(--complaint-gold-light);
+}
+.status-result {
+    color: #e9eef5;
+    background: #0e1928;
+    border: 1px solid #3d5069;
+    border-left: 4px solid var(--complaint-gold);
+    border-radius: 8px;
+}
+.status-badge {
+    color: #f3d99d;
+    background: rgba(216,183,107,.16);
+    border: 1px solid rgba(216,183,107,.3);
+    border-radius: 20px;
+}
+.status-badge.selesai {
+    color: #a8e4bd;
+    background: rgba(52,150,91,.16);
+    border-color: rgba(91,190,127,.35);
+}
+.status-badge.ditolak {
+    color: #ffc0c0;
+    background: rgba(177,57,57,.16);
+    border-color: rgba(220,100,100,.35);
+}
+.status-badge.siasatan {
+    color: #bdd3ff;
+    background: rgba(74,115,190,.18);
+    border-color: rgba(110,150,220,.35);
+}
+.back-link {
+    color: var(--complaint-gold-light);
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+.back-link:hover {
+    color: #fff;
+}
+.site-header {
+    border-bottom: 1px solid rgba(216,183,107,.35);
+}
+footer {
+    border-top: 1px solid rgba(216,183,107,.35);
+}
+@media (min-width: 760px) {
+    .complaint-card {
+        position: relative;
+    }
+    .complaint-card::after {
+        content: "MYMAHKOTA • SISTEM ADUAN";
+        display: block;
+        text-align: right;
+        margin-top: 17px;
+        color: #73839a;
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+}
+@media(max-width:600px) {
+    .complaint-page {
+        padding: 48px 12px 62px;
+    }
+    .complaint-heading {
+        margin-bottom: 26px;
+    }
+    .complaint-heading h2 {
+        font-size: 28px;
+    }
+    .complaint-heading p {
+        font-size: 12px;
+    }
+    .complaint-card {
+        padding: 22px 16px;
+        border-radius: 12px;
+    }
+    .form-section-title {
+        margin-top: 28px;
+        font-size: 10px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 13px;
+        padding: 13px;
+    }
+    .status-section {
+        padding: 22px 16px;
+        border-radius: 12px;
+    }
+    .status-form button {
+        min-height: 47px;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="site-header">
+    <div class="header-container">
+
+        <a href="index.html" class="brand">
+            <img src="logo.png" alt="Logo Polis Diraja MYMahkota">
+
+            <div class="brand-text">
+                <h1>POLIS DIRAJA</h1>
+                <h2>MYMAHKOTA</h2>
+                <span>PORTAL RASMI</span>
+            </div>
+        </a>
+
+        <div class="header-right">
+            <span class="official-label">ADUAN AWAM</span>
+            <span class="official-dot"></span>
+        </div>
+
+    </div>
+</header>
+
+<!-- BORANG ADUAN -->
+
+<main class="complaint-page">
+
+<div class="complaint-container">
+
+    <div class="complaint-heading">
+
+        <div class="section-label">
+            PERKHIDMATAN ORANG AWAM
+        </div>
+
+        <h2>ADUAN AWAM</h2>
+
+        <div class="gold-divider"></div>
+
+        <p>
+            Salurkan aduan, laporan atau maklumat kepada
+            Polis Diraja MYMahkota melalui sistem aduan rasmi.
+        </p>
+
+    </div>
+
+    <!-- KEJAYAAN -->
+
+    <div class="result-box" id="successBox">
+
+        <div class="result-icon">✓</div>
+
+        <h3>ADUAN BERJAYA DIREKODKAN</h3>
+
+        <p>
+            Aduan anda telah direkodkan dalam storan pelayar ini.
+        </p>
+
+        <div class="reference-number" id="referenceNumber"></div>
+
+        <button class="copy-reference"
+                type="button"
+                id="copyReference">
+            SALIN NOMBOR RUJUKAN
+        </button>
+
+        <p class="form-help">
+            Sila simpan nombor rujukan ini untuk semakan status.
+        </p>
+
+    </div>
+
+    <!-- FORM -->
+
+    <form class="complaint-card" id="complaintForm">
+
+        <div class="notice">
+            <strong>PERHATIAN:</strong>
+            Portal ini merupakan platform simulasi Roleplay MYMahkota.
+            Jangan masukkan maklumat peribadi sebenar atau maklumat sensitif.
+            Setiap aduan akan direkodkan untuk tujuan pengurusan.
+        </div>
+
+        <div class="form-section-title">
+            BAHAGIAN A — MAKLUMAT PENGADU
+        </div>
+
+        <div class="form-group">
+            <label>Nama Pengadu <span>*</span></label>
+            <input type="text"
+                   name="nama"
+                   placeholder="Masukkan nama pengadu"
+                   maxlength="100"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Discord <span>*</span></label>
+            <input type="text"
+                   name="discord"
+                   placeholder="Contoh: qiqi_xx2"
+                   maxlength="100"
+                   required>
+        </div>
+
+        <div class="form-section-title">
+            BAHAGIAN B — BUTIRAN ADUAN
+        </div>
+
+        <div class="form-group">
+            <label>Kategori Aduan <span>*</span></label>
+
+            <select name="kategori" required>
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Jenayah">Jenayah</option>
+                <option value="Kemalangan">Kemalangan</option>
+                <option value="Salah Laku Anggota">Salah Laku Anggota</option>
+                <option value="Gangguan Awam">Gangguan Awam</option>
+                <option value="Salah Guna Kuasa">Salah Guna Kuasa</option>
+                <option value="Perkhidmatan">Perkhidmatan</option>
+                <option value="Lain-lain">Lain-lain</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Tarikh Kejadian <span>*</span></label>
+            <input type="date" name="tarikh" required>
+        </div>
+
+        <div class="form-group">
+            <label>Tempat Kejadian <span>*</span></label>
+            <input type="text"
+                   name="tempat"
+                   placeholder="Masukkan lokasi kejadian"
+                   maxlength="200"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Individu Terlibat</label>
+            <input type="text"
+                   name="individu"
+                   placeholder="Jika berkaitan"
+                   maxlength="150">
+        </div>
+
+        <div class="form-group">
+            <label>Bukti Aduan</label>
+
+            <input type="file"
+                   id="bukti"
+                   name="bukti"
+                   accept="image/png,image/jpeg,application/pdf">
+
+            <div class="form-help">
+                Format PNG, JPG atau PDF. Maksimum 1 MB untuk simpanan sementara.
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Butiran Aduan <span>*</span></label>
+
+            <textarea name="butiran"
+                      placeholder="Terangkan aduan anda dengan lengkap..."
+                      maxlength="5000"
+                      required></textarea>
+        </div>
+
+        <div class="notice">
+            Dengan menghantar borang ini, anda mengesahkan
+            bahawa maklumat yang diberikan adalah benar
+            berdasarkan pengetahuan anda dalam konteks MYMahkota.
+        </div>
+
+        <button type="submit"
+                class="submit-complaint"
+                id="submitButton">
+            HANTAR ADUAN
+        </button>
+
+    </form>
+
+    <!-- SEMAK STATUS -->
+
+    <section class="status-section">
+
+        <h3>SEMAKAN STATUS ADUAN</h3>
+
+        <p>
+            Masukkan nombor rujukan untuk melihat status
+            aduan yang telah direkodkan pada pelayar ini.
+        </p>
+
+        <form class="status-form" id="statusForm">
+
+            <input type="text"
+                   id="statusReference"
+                   placeholder="Contoh: MYM-20261115-123456"
+                   required>
+
+            <button type="submit">
+                SEMAK STATUS
+            </button>
+
+        </form>
+
+        <div class="status-result" id="statusResult"></div>
+
+    </section>
+
+    <a href="index.html" class="back-link">
+        ← KEMBALI KE LAMAN UTAMA
+    </a>
+
+</div>
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <h2>POLIS DIRAJA MYMAHKOTA</h2>
+            <p>
+                BERKHIDMAT DENGAN INTEGRITI,
+                PROFESIONALISME DAN DEDIKASI.
+            </p>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 POLIS DIRAJA MYMAHKOTA</span>
+            <span>PORTAL ADUAN AWAM</span>
+        </div>
+
+    </div>
+</footer>
+
+<!-- SISTEM ADUAN -->
+
+<script>
+
+"use strict";
+
+/*
+ * KUNCI SIMPANAN SEMENTARA
+ * Akan diselaraskan dengan sistem pentadbir
+ * apabila backend dikemaskini.
+ */
+
+const COMPLAINT_STORAGE_KEY = "mymahkota_complaints_v1";
+
+/* DAPATKAN REKOD */
+
+function getComplaints() {
+
+    try {
+        const data = localStorage.getItem(COMPLAINT_STORAGE_KEY);
+
+        return data ? JSON.parse(data) : [];
+
+    } catch (error) {
+
+        console.error("Ralat membaca rekod:", error);
+
+        return [];
+
+    }
+
+}
+
+/* SIMPAN REKOD */
+
+function saveComplaints(records) {
+
+    localStorage.setItem(
+        COMPLAINT_STORAGE_KEY,
+        JSON.stringify(records)
+    );
+
+}
+
+/* JANA NOMBOR RUJUKAN */
+
+function generateReference() {
+
+    const date = new Date();
+
+    const year = date.getFullYear();
+
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+
+    const day = String(date.getDate()).padStart(2, "0");
+
+    const random = Math.floor(100000 + Math.random() * 900000);
+
+    return `MYM-${year}${month}${day}-${random}`;
+
+}
+
+/* FORMAT TARIKH */
+
+function formatDate(date) {
+
+    return new Date(date).toLocaleString("ms-MY", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+/* BACA BUKTI */
+
+function readEvidence(file) {
+
+    return new Promise((resolve, reject) => {
+
+        if (!file) {
+            resolve(null);
+            return;
+        }
+
+        const allowedTypes = [
+            "image/png",
+            "image/jpeg",
+            "application/pdf"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            reject(new Error("Format fail tidak dibenarkan."));
+            return;
+        }
+
+        if (file.size > 1024 * 1024) {
+            reject(new Error("Fail bukti melebihi had 1 MB."));
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function() {
+
+            resolve({
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                data: reader.result
+            });
+
+        };
+
+        reader.onerror = function() {
+            reject(new Error("Fail bukti gagal dibaca."));
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+/* HANTAR ADUAN */
+
+const complaintForm = document.getElementById("complaintForm");
+
+const submitButton = document.getElementById("submitButton");
+
+const successBox = document.getElementById("successBox");
+
+const referenceNumber = document.getElementById("referenceNumber");
+
+let latestReference = "";
+
+complaintForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    submitButton.disabled = true;
+    submitButton.textContent = "SEDANG MEMPROSES...";
+
+    try {
+
+        const formData = new FormData(complaintForm);
+
+        const evidenceFile = document.getElementById("bukti").files[0];
+
+        const evidence = await readEvidence(evidenceFile);
+
+        const record = {
+
+            id: generateReference(),
+
+            reference: "",
+
+            nama: formData.get("nama").trim(),
+
+            discord: formData.get("discord").trim(),
+
+            kategori: formData.get("kategori"),
+
+            tarikhKejadian: formData.get("tarikh"),
+
+            tempat: formData.get("tempat").trim(),
+
+            individu: formData.get("individu").trim(),
+
+            butiran: formData.get("butiran").trim(),
+
+            bukti: evidence,
+
+            tarikhHantar: new Date().toISOString(),
+
+            status: "Menunggu Semakan",
+
+            catatanPentadbir: "",
+
+            pegawaiBertugas: "",
+
+            sejarahTindakan: [
+                {
+                    tindakan: "Aduan diterima",
+                    tarikh: new Date().toISOString(),
+                    pegawai: "Sistem"
+                }
+            ]
+
+        };
+
+        record.reference = record.id;
+
+        const records = getComplaints();
+
+        records.push(record);
+
+        saveComplaints(records);
+
+        latestReference = record.reference;
+
+        referenceNumber.textContent = record.reference;
+
+        successBox.style.display = "block";
+
+        successBox.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        complaintForm.reset();
+
+        /*
+         * Pemberitahuan untuk tab lain
+         * pada origin/pelayar yang sama.
+         */
+
+        window.dispatchEvent(
+            new CustomEvent("mymahkotaComplaintSubmitted", {
+                detail: {
+                    reference: record.reference
+                }
+            })
+        );
+
+        submitButton.textContent = "ADUAN BERJAYA DIREKODKAN";
+
+    } catch (error) {
+
+        alert(
+            "Aduan gagal direkodkan.\n\n" + error.message
+        );
+
+        submitButton.textContent = "HANTAR ADUAN";
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
+
+});
+
+/* SALIN NOMBOR RUJUKAN */
+
+document.getElementById("copyReference")
+.addEventListener("click", async function() {
+
+    if (!latestReference) return;
+
+    try {
+
+        await navigator.clipboard.writeText(latestReference);
+
+        alert("Nombor rujukan berjaya disalin.");
+
+    } catch (error) {
+
+        alert("Nombor rujukan: " + latestReference);
+
+    }
+
+});
+
+/* SEMAK STATUS */
+
+document.getElementById("statusForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const reference = document.getElementById("statusReference")
+        .value.trim().toUpperCase();
+
+    const result = document.getElementById("statusResult");
+
+    const records = getComplaints();
+
+    const record = records.find(item =>
+        String(item.reference || item.id || "").toUpperCase() === reference
+    );
+
+    result.style.display = "block";
+
+    if (!record) {
+
+        result.innerHTML =
+            "<strong>REKOD TIDAK DIJUMPAI</strong><br>" +
+            "Sila pastikan nombor rujukan yang dimasukkan adalah betul.";
+
+        return;
+
+    }
+
+    const status = record.status || "Menunggu Semakan";
+
+    let badgeClass = "";
+
+    if (status.toLowerCase().includes("selesai")) {
+        badgeClass = "selesai";
+    } else if (status.toLowerCase().includes("tolak")) {
+        badgeClass = "ditolak";
+    } else if (status.toLowerCase().includes("siasatan")) {
+        badgeClass = "siasatan";
+    }
+
+    result.innerHTML = `
+        <strong>REKOD ADUAN DIJUMPAI</strong><br><br>
+
+        Nombor Rujukan:<br>
+        <strong>${escapeHTML(record.reference)}</strong><br><br>
+
+        Kategori:<br>
+        ${escapeHTML(record.kategori)}<br><br>
+
+        Tarikh Dihantar:<br>
+        ${escapeHTML(formatDate(record.tarikhHantar))}<br><br>
+
+        Status Semasa:<br>
+        <span class="status-badge ${badgeClass}">
+            ${escapeHTML(status)}
+        </span><br><br>
+
+        Maklum Balas Pentadbir:<br>
+        ${escapeHTML(record.catatanPentadbir || "Belum ada maklum balas daripada pihak pentadbir.")}
+    `;
+
+});
+
+/* KESELAMATAN PAPARAN TEKS */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[char];
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

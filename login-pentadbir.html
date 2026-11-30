@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log Masuk Pentadbir | Polis Diraja MYMahkota</title>
+
+<style>
+:root {
+    --bg:#0b1018;
+    --panel:#172231;
+    --gold:#d8b873;
+    --gold2:#a98a4e;
+    --text:#f5f5f5;
+    --muted:#aab5c4;
+    --border:#394253;
+    --red:#ffb6b6;
+    --green:#a9edc2;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+}
+
+.background-glow {
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 20%,#47371955,transparent 35%),
+        radial-gradient(circle at 80% 80%,#172c4555,transparent 40%);
+    pointer-events:none;
+}
+
+.container {
+    position:relative;
+    width:100%;
+    max-width:950px;
+    min-height:560px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    background:#111a27;
+    border:1px solid #51472f;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 25px 80px #0009;
+}
+
+.brand-panel {
+    padding:55px 45px;
+    background:linear-gradient(145deg,#1b2737,#101722);
+    border-right:1px solid #554b39;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.logo-container {
+    width:155px;
+    height:155px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:30px;
+    border:1px solid #d8b87355;
+    border-radius:50%;
+    background:#ffffff08;
+    box-shadow:0 0 35px #d8b87318;
+}
+
+.logo-container img {
+    width:85%;
+    height:85%;
+    object-fit:contain;
+}
+
+.eyebrow {
+    color:var(--gold);
+    font-size:10px;
+    letter-spacing:3px;
+    font-weight:bold;
+}
+
+.brand-panel h1 {
+    font-size:43px;
+    line-height:1.15;
+    margin:15px 0;
+}
+
+.brand-panel h1 span {
+    color:var(--gold);
+}
+
+.brand-panel p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+}
+
+.gold-line {
+    width:65px;
+    height:3px;
+    background:var(--gold);
+    margin:20px 0;
+}
+
+.login-panel {
+    padding:48px 42px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.back {
+    color:var(--muted);
+    text-decoration:none;
+    font-size:12px;
+    margin-bottom:45px;
+}
+
+.back:hover {
+    color:var(--gold);
+}
+
+.login-panel h2 {
+    font-size:30px;
+    margin:12px 0;
+}
+
+.description {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+    margin-bottom:30px;
+}
+
+label {
+    display:block;
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin:20px 0 9px;
+}
+
+input {
+    width:100%;
+    padding:15px;
+    color:white;
+    background:#0d1520;
+    border:1px solid var(--border);
+    border-radius:7px;
+    outline:none;
+    font-size:14px;
+}
+
+input:focus {
+    border-color:var(--gold);
+    box-shadow:0 0 0 2px #d8b87320;
+}
+
+.password-wrap {
+    position:relative;
+}
+
+.password-wrap input {
+    padding-right:75px;
+}
+
+.show-password {
+    position:absolute;
+    right:10px;
+    top:50%;
+    transform:translateY(-50%);
+    border:0;
+    background:transparent;
+    color:var(--gold);
+    font-size:10px;
+    cursor:pointer;
+}
+
+.login-button {
+    width:100%;
+    margin-top:27px;
+    padding:16px;
+    border:0;
+    border-radius:7px;
+    background:linear-gradient(135deg,#e2c783,#a98a4e);
+    color:#17130b;
+    font-weight:bold;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.login-button:hover {
+    filter:brightness(1.1);
+    transform:translateY(-1px);
+}
+
+.login-button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.message {
+    display:none;
+    padding:13px;
+    margin-top:18px;
+    border-radius:6px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.message.error {
+    display:block;
+    background:#48282d;
+    border:1px solid #8c444c;
+    color:var(--red);
+}
+
+.message.success {
+    display:block;
+    background:#19432f;
+    border:1px solid #327c55;
+    color:var(--green);
+}
+
+.register {
+    text-align:center;
+    margin-top:25px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:2;
+}
+
+.register a {
+    color:var(--gold);
+    text-decoration:none;
+}
+
+.register a:hover {
+    text-decoration:underline;
+}
+
+.notice {
+    margin-top:30px;
+    padding-top:18px;
+    border-top:1px solid var(--border);
+    text-align:center;
+    color:#7f8b9b;
+    font-size:9px;
+    line-height:1.8;
+    letter-spacing:1px;
+}
+
+@media(max-width:720px) {
+    body {
+        padding:15px;
+        align-items:flex-start;
+    }
+
+    .container {
+        grid-template-columns:1fr;
+        max-width:450px;
+    }
+
+    .brand-panel {
+        padding:30px;
+        border-right:none;
+        border-bottom:1px solid #554b39;
+    }
+
+    .brand-panel h1 {
+        font-size:34px;
+    }
+
+    .logo-container {
+        width:110px;
+        height:110px;
+        margin-bottom:20px;
+    }
+
+    .login-panel {
+        padding:30px 25px;
+    }
+
+    .back {
+        margin-bottom:30px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation:none!important;
+        transition:none!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+
+<div class="container">
+
+    <section class="brand-panel">
+
+        <div class="logo-container">
+            <img src="logo.png"
+                 alt="Logo Rasmi Polis Diraja MYMahkota">
+        </div>
+
+        <div class="eyebrow">
+            POLIS DIRAJA MYMAHKOTA
+        </div>
+
+        <h1>
+            Portal<br>
+            <span>Pentadbiran</span>
+        </h1>
+
+        <p>
+            Sistem pengurusan pentadbir Portal Rasmi
+            Polis Diraja MYMahkota.
+        </p>
+
+        <div class="gold-line"></div>
+
+        <p>
+            Akses khas untuk pentadbir yang telah
+            mendapat kelulusan Pentadbir Utama.
+        </p>
+
+    </section>
+
+    <section class="login-panel">
+
+        <a href="index.html" class="back">
+            ← Kembali ke Portal Utama
+        </a>
+
+        <div class="eyebrow">AKSES PENTADBIR</div>
+
+        <h2>Log Masuk</h2>
+
+        <p class="description">
+            Sila masukkan ID pentadbir dan kata laluan
+            untuk mengakses sistem pentadbiran.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="adminId">ID Pentadbir</label>
+
+            <input
+                type="text"
+                id="adminId"
+                placeholder="Contoh: G2002"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Kata Laluan</label>
+
+            <div class="password-wrap">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Masukkan kata laluan"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="show-password"
+                    id="showPassword">
+                    PAPAR
+                </button>
+
+            </div>
+
+            <button type="submit"
+                    class="login-button"
+                    id="loginButton">
+                LOG MASUK
+            </button>
+
+            <div class="message" id="message"></div>
+
+        </form>
+
+        <div class="register">
+            Belum mempunyai akaun pentadbir?<br>
+            <a href="daftar-pentadbir.html">
+                Daftar sebagai Pentadbir →
+            </a>
+        </div>
+
+        <div class="notice">
+            SISTEM PENTADBIRAN POLIS DIRAJA MYMAHKOTA
+            <br>
+            Akses terhad kepada akaun yang diluluskan.
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* TETAPAN SISTEM */
+
+const ADMIN_KEY = "MYMAHKOTA_ADMIN_ACCOUNTS_V1";
+const ADMIN_SESSION_KEY = "MYMAHKOTA_ADMIN_SESSION";
+
+const MAIN_ADMIN_PASSWORD = "KOCIKACAK";
+
+/* ELEMEN */
+
+const loginForm = document.getElementById("loginForm");
+const adminIdInput = document.getElementById("adminId");
+const passwordInput = document.getElementById("password");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+/* PAPAR / SEMBUNYI KATA LALUAN */
+
+document.getElementById("showPassword").addEventListener("click",function(){
+
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+
+    this.textContent = isPassword ? "SEMBUNYI" : "PAPAR";
+
+});
+
+/* MESEJ */
+
+function showMessage(text,type){
+
+    message.textContent = text;
+
+    message.className = "message " + (type || "");
+
+}
+
+/* BACA AKAUN PENTADBIR */
+
+function getAdminAccounts(){
+
+    try{
+
+        const accounts = JSON.parse(
+            localStorage.getItem(ADMIN_KEY) || "[]"
+        );
+
+        return Array.isArray(accounts) ? accounts : [];
+
+    }catch(error){
+
+        return [];
+
+    }
+
+}
+
+/* SIMPAN SESI YANG SERASI DENGAN PANEL */
+
+function saveAdminSession(data){
+
+    const session = {
+
+        noBadan: data.adminId,
+
+        nama: data.fullName,
+
+        adminId: data.adminId,
+
+        fullName: data.fullName,
+
+        role: data.role,
+
+        title: data.title,
+
+        peranan: data.role,
+
+        loginAt: data.loginAt
+
+    };
+
+    // Simpan sesi secara kekal pada pelayar/peranti ini.
+    // Sesi hanya dipadam apabila pengguna menekan butang log keluar.
+    localStorage.setItem(
+        ADMIN_SESSION_KEY,
+        JSON.stringify(session)
+    );
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+}
+
+/* LOG MASUK */
+
+loginForm.addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    const adminId = adminIdInput.value.trim().toUpperCase();
+
+    const password = passwordInput.value;
+
+    showMessage("","");
+
+    if(!adminId || !password){
+
+        showMessage(
+            "Sila lengkapkan semua maklumat.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    loginButton.disabled = true;
+
+    loginButton.textContent = "SEDANG MENGESAHKAN...";
+
+    /*
+       AKAUN PENTADBIR UTAMA
+       ID: G2002
+    */
+
+    if(adminId === "G2002"){
+
+        if(password !== MAIN_ADMIN_PASSWORD){
+
+            showMessage(
+                "Kata laluan Pentadbir Utama tidak tepat.",
+                "error"
+            );
+
+            loginButton.disabled = false;
+
+            loginButton.textContent = "LOG MASUK";
+
+            return;
+
+        }
+
+        const session = {
+
+            adminId: "G2002",
+
+            fullName: "Dato' Sri Muhammad Ilham Bin Musa",
+
+            role: "MAIN_ADMIN",
+
+            title: "Pentadbir Utama Portal Polis Diraja MYMahkota",
+
+            loginAt: new Date().toISOString()
+
+        };
+
+        saveAdminSession(session);
+
+        showMessage(
+            "Log masuk Pentadbir Utama berjaya. Mengalihkan ke panel...",
+            "success"
+        );
+
+        setTimeout(function(){
+
+            window.location.href = "pentadbir.html";
+
+        },800);
+
+        return;
+
+    }
+
+    /*
+       AKAUN PENTADBIR BIASA
+    */
+
+    const accounts = getAdminAccounts();
+
+    const account = accounts.find(function(a){
+
+        return String(a.adminId || "").toUpperCase() === adminId;
+
+    });
+
+    if(!account || account.password !== password){
+
+        showMessage(
+            "ID atau kata laluan tidak tepat.",
+            "error"
+        );
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "LOG MASUK";
+
+        return;
+
+    }
+
+    if(account.status !== "DILULUSKAN"){
+
+        showMessage(
+            "Akaun anda masih menunggu kelulusan Pentadbir Utama.",
+            "error"
+        );
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "LOG MASUK";
+
+        return;
+
+    }
+
+    const session = {
+
+        adminId: account.adminId,
+
+        fullName: account.fullName,
+
+        role: "ADMIN",
+
+        title: "Pentadbir",
+
+        loginAt: new Date().toISOString()
+
+    };
+
+    saveAdminSession(session);
+
+    showMessage(
+        "Log masuk berjaya. Mengalihkan ke panel pentadbir...",
+        "success"
+    );
+
+    setTimeout(function(){
+
+        window.location.href = "pentadbir.html";
+
+    },800);
+
+});
+</script>
+
+</body>
+</html>
