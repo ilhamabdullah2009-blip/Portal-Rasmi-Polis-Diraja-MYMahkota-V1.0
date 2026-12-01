@@ -770,653 +770,192 @@ select:focus-visible {
 <script>
 "use strict";
 
-/* =========================================
-   KONFIGURASI PORTAL
-========================================= */
-
-const STORE_KEY = "MYMAHKOTA_PORTAL_V1";
-
-const MAIN_ADMIN_ID = "G2002";
-
+const API_URL = "https://script.google.com/macros/s/AKfycby7VAGfXIKcJ-WqHD7t0qN3KxDlPruKACmZzuAyCMr9d9hVxjI67ty0dDTRIdBTi0Ui/exec";
 const $ = id => document.getElementById(id);
 
-function normalize(value) {
-    return String(value || "")
-        .trim()
-        .toUpperCase();
-}
-
-function today() {
-    const date = new Date();
-
-    return [
-        date.getFullYear(),
-        String(date.getMonth()+1).padStart(2,"0"),
-        String(date.getDate()).padStart(2,"0")
-    ].join("-");
-}
-
-/* =========================================
-   SENARAI JABATAN DAN UNIT
-========================================= */
-
 const departmentUnits = {
-
-    "Jabatan Pengurusan": [
-        "Bahagian Pentadbiran",
-        "Pegawai SLT",
-        "Bahagian Dasar Sumber Manusia",
-        "Bahagian Perkhidmatan dan Perjawatan",
-        "Bahagian Latihan"
-    ],
-
-    "Jabatan Keselamatan Dalam Negeri dan Ketenteraman Awam": [
-        "Bahagian Pengurusan",
-        "Unit Tindakhas (UTK)",
-        "Pasukan Gerakan Udara (PGU)",
-        "69 Komando (VAT 69)",
-        "Pasukan Gerakan Marin (PGM)"
-    ],
-
-    "Jabatan Integriti dan Pematuhan Standard": [
-        "Bahagian Integriti",
-        "Bahagian Pematuhan Standard",
-        "Unit Kaunseling"
-    ],
-
-    "Jabatan Pencegahan Jenayah dan Keselamatan Komuniti": [
-        "Bahagian Pengurusan Dasar / Sumber",
-        "Bahagian Operasi Darat",
-        "Urus Setia",
-        "Pentadbiran",
-        "Sokongan Logistik",
-        "Jurulatih",
-        "Unit MPV",
-        "Unit URB",
-        "Unit BIT Rondaan",
-        "E-Sector"
-    ]
-
+  "Jabatan Pengurusan": [
+    "Bahagian Pentadbiran", "Pegawai SLT",
+    "Bahagian Dasar Sumber Manusia",
+    "Bahagian Perkhidmatan dan Perjawatan", "Bahagian Latihan"
+  ],
+  "Jabatan Keselamatan Dalam Negeri dan Ketenteraman Awam": [
+    "Bahagian Pengurusan", "Unit Tindakhas (UTK)",
+    "Pasukan Gerakan Udara (PGU)", "69 Komando (VAT 69)",
+    "Pasukan Gerakan Marin (PGM)"
+  ],
+  "Jabatan Integriti dan Pematuhan Standard": [
+    "Bahagian Integriti", "Bahagian Pematuhan Standard", "Unit Kaunseling"
+  ],
+  "Jabatan Pencegahan Jenayah dan Keselamatan Komuniti": [
+    "Bahagian Pengurusan Dasar / Sumber", "Bahagian Operasi Darat",
+    "Urus Setia", "Pentadbiran", "Sokongan Logistik", "Jurulatih",
+    "Unit MPV", "Unit URB", "Unit BIT Rondaan", "E-Sector"
+  ]
 };
 
-/* =========================================
-   STORAN DATA
-========================================= */
-
-function loadDatabase() {
-
-    try {
-
-        const saved = localStorage.getItem(STORE_KEY);
-
-        const db = saved ? JSON.parse(saved) : {};
-
-        if (!db || typeof db !== "object") {
-            return null;
-        }
-
-        if (!Array.isArray(db.members)) {
-            db.members = [];
-        }
-
-        if (!Array.isArray(db.registrations)) {
-            db.registrations = [];
-        }
-
-        if (!Array.isArray(db.logs)) {
-            db.logs = [];
-        }
-
-        if (!db.counters ||
-            typeof db.counters !== "object") {
-            db.counters = {};
-        }
-
-        return db;
-
-    } catch(error) {
-
-        return null;
-
-    }
-
-}
-
-function saveDatabase(db) {
-    localStorage.setItem(
-        STORE_KEY,
-        JSON.stringify(db)
-    );
-}
-
-/* =========================================
-   ELEMEN BORANG
-========================================= */
-
 const form = $("registrationForm");
-
 const message = $("formMessage");
-
 const submitButton = $("submitButton");
-
 const jabatanInput = $("jabatan");
-
 const unitInput = $("unit");
+let sedangHantar = false;
 
-const passwordInput = $("password");
-
-const confirmPasswordInput = $("confirmPassword");
-
-/* =========================================
-   SENARAI UNIT AUTOMATIK
-========================================= */
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = "form-message " + type;
+  message.style.display = "block";
+  message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
 function updateUnits() {
-
-    const department = jabatanInput.value;
-
-    const units = departmentUnits[department] || [];
-
-    unitInput.replaceChildren();
-
-    const placeholder = document.createElement("option");
-
-    placeholder.value = "";
-
-    placeholder.textContent = department
-        ? "-- PILIH UNIT / BAHAGIAN --"
-        : "-- PILIH JABATAN DAHULU --";
-
-    unitInput.appendChild(placeholder);
-
-    units.forEach(unitName => {
-
-        const option = document.createElement("option");
-
-        option.value = unitName;
-
-        option.textContent = unitName;
-
-        unitInput.appendChild(option);
-
-    });
-
-    unitInput.disabled = units.length === 0;
+  const units = departmentUnits[jabatanInput.value] || [];
+  unitInput.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = units.length
+    ? "-- PILIH UNIT / BAHAGIAN --"
+    : "-- PILIH JABATAN DAHULU --";
+  unitInput.appendChild(placeholder);
+  units.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    unitInput.appendChild(option);
+  });
+  unitInput.disabled = units.length === 0;
 }
 
-jabatanInput.addEventListener("change",updateUnits);
-
+jabatanInput.addEventListener("change", updateUnits);
 updateUnits();
 
-/* =========================================
-   TUNJUK / SEMBUNYI KATA LALUAN
-========================================= */
-
-document.querySelectorAll(".show-password")
-.forEach(button => {
-
-    button.addEventListener("click",() => {
-
-        const input = $(button.dataset.target);
-
-        if (!input) return;
-
-        const hidden = input.type === "password";
-
-        input.type = hidden ? "text" : "password";
-
-        button.textContent = hidden
-            ? "SEMBUNYI"
-            : "LIHAT";
-
-        button.setAttribute(
-            "aria-pressed",
-            String(hidden)
-        );
-
-    });
-
+document.querySelectorAll(".show-password").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = $(button.dataset.target);
+    if (!input) return;
+    const hidden = input.type === "password";
+    input.type = hidden ? "text" : "password";
+    button.textContent = hidden ? "SEMBUNYI" : "LIHAT";
+    button.setAttribute("aria-pressed", String(hidden));
+  });
 });
 
-/* =========================================
-   PAPAR MESEJ
-========================================= */
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (sedangHantar) return;
 
-function showMessage(text,type="") {
+  if (!form.reportValidity()) return;
 
-    message.textContent = text;
+  const nama = $("nama").value.trim();
+  const noBadan = $("idAnggota").value.trim().toUpperCase();
+  const pangkat = $("pangkat").value;
+  const jawatan = $("jawatan").value.trim();
+  const jabatan = jabatanInput.value;
+  const unit = unitInput.value;
+  const tarikhMenyertai = $("tarikhSertai").value;
+  const password = $("password").value;
+  const confirmPassword = $("confirmPassword").value;
 
-    message.className = "form-message " + type;
+  if (noBadan === "G2002") {
+    showMessage("ID G2002 dikhaskan untuk pentadbir.", "error");
+    return;
+  }
+  if (password.length < 8 || password.length > 128) {
+    showMessage("Kata laluan mestilah antara 8 hingga 128 aksara.", "error");
+    return;
+  }
+  if (password !== confirmPassword) {
+    showMessage("Kata laluan tidak sepadan.", "error");
+    return;
+  }
+  if (!departmentUnits[jabatan] || !departmentUnits[jabatan].includes(unit)) {
+    showMessage("Sila pilih jabatan dan unit yang sah.", "error");
+    return;
+  }
+  if (!$("agreement").checked) {
+    showMessage("Sila tandakan perakuan pemohon.", "error");
+    return;
+  }
 
-    message.style.display = "block";
+  const data = {
+    tindakan: "pendaftaran",
+    nama,
+    noBadan,
+    pangkat,
+    jawatan,
+    jabatan,
+    unit,
+    tarikhMenyertai,
+    password,
+    website: ""
+  };
 
-    message.scrollIntoView({
-        behavior:"smooth",
-        block:"nearest"
-    });
+  sedangHantar = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "MENGHANTAR PERMOHONAN...";
+  showMessage("Penghantaran sedang dimulakan. Jangan tutup halaman ini dahulu.");
 
-}
+  // Apps Script menerima data melalui e.parameter.data.
+  // Iframe digunakan untuk POST silang domain tanpa preflight CORS.
+  const frameName = "myMahkotaSubmitFrame";
+  let frame = document.querySelector('iframe[name="' + frameName + '"]');
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.title = "Penghantaran permohonan";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
 
-/* =========================================
-   RUJUKAN PERMOHONAN
-========================================= */
+  const postForm = document.createElement("form");
+  postForm.method = "POST";
+  postForm.action = API_URL;
+  postForm.target = frameName;
+  postForm.style.display = "none";
 
-function nextReference(db) {
+  const field = document.createElement("input");
+  field.type = "hidden";
+  field.name = "data";
+  field.value = JSON.stringify(data);
+  postForm.appendChild(field);
+  document.body.appendChild(postForm);
 
-    const year = new Date().getFullYear();
-
-    const key = "registrations-" + year;
-
-    let highest = Number(db.counters[key] || 0);
-
-    db.registrations.forEach(record => {
-
-        const reference = String(
-            record.rujukan || record.reference || ""
-        );
-
-        const match = reference.match(
-            /-(\d{4})-(\d+)$/
-        );
-
-        if (match && Number(match[1]) === year) {
-            highest = Math.max(
-                highest,
-                Number(match[2])
-            );
-        }
-
-    });
-
-    const next = highest + 1;
-
-    db.counters[key] = next;
-
-    return "PDM-DAFTAR-" + year + "-" +
-        String(next).padStart(5,"0");
-
-}
-
-/* =========================================
-   PENGESAHAN NOMBOR BADAN
-========================================= */
-
-function getNoBadan(record) {
-    return normalize(
-        record.noBadan ||
-        record.idAnggota ||
-        ""
+  try {
+    postForm.submit();
+    // Apps Script JSON response tidak boleh dibaca daripada iframe silang domain.
+    // Oleh itu, jangan paparkan mesej "berjaya" atau nombor rujukan palsu.
+    showMessage(
+      "Permohonan telah dihantar kepada pelayan. Pengesahan akhir belum dapat dibaca oleh halaman ini. " +
+      "Sila minta pentadbir menyemak tab Pendaftaran dalam Google Sheets sebelum menganggap permohonan diterima."
     );
-}
-
-function checkExistingRegistration(db,noBadan) {
-
-    const member = db.members.find(record =>
-        getNoBadan(record) === noBadan
-    );
-
-    if (member) {
-        return {
-            allowed:false,
-            message:"Nombor badan ini sudah mempunyai rekod anggota."
-        };
-    }
-
-    const existing = db.registrations.find(record =>
-        getNoBadan(record) === noBadan &&
-        ["MENUNGGU","DILULUSKAN"].includes(
-            normalize(record.status)
-        )
-    );
-
-    if (existing) {
-
-        const reference = existing.rujukan ||
-            existing.reference || "—";
-
-        return {
-            allowed:false,
-            message:
-                "Nombor badan ini sudah mempunyai permohonan.\n" +
-                "Status: " + existing.status + "\n" +
-                "Nombor Rujukan: " + reference
-        };
-
-    }
-
-    return {allowed:true};
-
-}
-
-/* =========================================
-   KATA LALUAN
-========================================= */
-
-/*
-  Kata laluan tidak disimpan sebagai teks biasa.
-
-  Format SHA-256 digunakan supaya pengesahan
-  setempat sepadan dengan anggota.html.
-
-  Untuk portal dalam talian, kata laluan mesti
-  disahkan oleh pelayan menggunakan hashing
-  yang sesuai seperti Argon2id atau bcrypt.
-*/
-
-async function hashPassword(password) {
-
-    if (!window.crypto?.subtle) {
-        throw new Error(
-            "Penyimpanan kata laluan memerlukan HTTPS " +
-            "atau localhost. Sila jalankan portal melalui " +
-            "pelayan tempatan."
-        );
-    }
-
-    const bytes = new TextEncoder().encode(password);
-
-    const digest = await crypto.subtle.digest(
-        "SHA-256",
-        bytes
-    );
-
-    return Array.from(
-        new Uint8Array(digest),
-        byte => byte.toString(16).padStart(2,"0")
-    ).join("");
-
-}
-
-/* =========================================
-   HANTAR PERMOHONAN
-========================================= */
-
-form.addEventListener("submit",async function(event) {
-
-    event.preventDefault();
-
-    const nama = $("nama").value.trim();
-
-    const noBadan = normalize(
-        $("idAnggota").value
-    );
-
-    const tarikhMenyertai = $("tarikhSertai").value;
-
-    const pangkat = $("pangkat").value;
-
-    const jawatan = $("jawatan").value.trim();
-
-    const jabatan = jabatanInput.value;
-
-    const unit = unitInput.value;
-
-    const password = passwordInput.value;
-
-    const confirmPassword = confirmPasswordInput.value;
-
-    const agreement = $("agreement").checked;
-
-    /* SEMAK MAKLUMAT */
-
-    if (
-        !nama ||
-        !noBadan ||
-        !pangkat ||
-        !jabatan ||
-        !unit ||
-        !password ||
-        !confirmPassword
-    ) {
-
-        showMessage(
-            "Sila lengkapkan semua maklumat wajib.",
-            "error"
-        );
-
-        return;
-    }
-
-    if (noBadan === MAIN_ADMIN_ID) {
-
-        showMessage(
-            "Nombor badan G2002 dikhaskan untuk Pentadbir Utama. " +
-            "Sila hubungi pihak pentadbiran.",
-            "error"
-        );
-
-        return;
-
-    }
-
-    if (
-        !departmentUnits[jabatan] ||
-        !departmentUnits[jabatan].includes(unit)
-    ) {
-
-        showMessage(
-            "Sila pilih jabatan dan unit yang betul.",
-            "error"
-        );
-
-        return;
-    }
-
-    if (password.length < 8) {
-
-        showMessage(
-            "Kata laluan mesti mempunyai sekurang-kurangnya 8 aksara.",
-            "error"
-        );
-
-        return;
-    }
-
-    if (password !== confirmPassword) {
-
-        showMessage(
-            "Kata laluan dan pengesahan kata laluan tidak sepadan.",
-            "error"
-        );
-
-        return;
-    }
-
-    if (!agreement) {
-
-        showMessage(
-            "Sila tandakan perakuan pemohon.",
-            "error"
-        );
-
-        return;
-    }
-
-    const db = loadDatabase();
-
-    if (!db) {
-
-        showMessage(
-            "Rekod portal tidak dapat dibaca.",
-            "error"
-        );
-
-        return;
-    }
-
-    const eligibility = checkExistingRegistration(
-        db,
-        noBadan
-    );
-
-    if (!eligibility.allowed) {
-
-        showMessage(
-            eligibility.message,
-            "error"
-        );
-
-        return;
-    }
-
-    submitButton.disabled = true;
-
-    submitButton.textContent =
-        "MENYIMPAN PERMOHONAN...";
-
-    try {
-
-        const passwordHash = await hashPassword(
-            password
-        );
-
-        /*
-          BACA SEMULA SEBELUM MENYIMPAN
-          SUPAYA REKOD TERKINI TIDAK
-          DIGANTIKAN SECARA SENGAJA.
-        */
-
-        const latest = loadDatabase();
-
-        if (!latest) {
-            throw new Error(
-                "Gagal membaca rekod portal."
-            );
-        }
-
-        const recheck = checkExistingRegistration(
-            latest,
-            noBadan
-        );
-
-        if (!recheck.allowed) {
-            throw new Error(recheck.message);
-        }
-
-        const rujukan = nextReference(latest);
-
-        const application = {
-
-            id:window.crypto?.randomUUID
-                ? crypto.randomUUID()
-                : "REG-" + Date.now(),
-
-            rujukan:rujukan,
-
-            nama:nama,
-
-            noBadan:noBadan,
-
-            idAnggota:noBadan,
-
-            tarikhMenyertai:tarikhMenyertai,
-
-            pangkat:pangkat,
-
-            jawatan:jawatan,
-
-            jabatan:jabatan,
-
-            unit:unit,
-
-            passwordHash:passwordHash,
-
-            status:"Menunggu",
-
-            tarikh:today(),
-
-            createdAt:new Date().toISOString()
-
-        };
-
-        latest.registrations.push(application);
-
-        latest.logs.unshift({
-
-            id:"LOG-" + Date.now(),
-
-            tarikh:new Date().toISOString(),
-
-            pelaksana:noBadan,
-
-            tindakan:"PERMOHONAN PENDAFTARAN ANGGOTA",
-
-            butiran:
-                rujukan + " — " + nama
-
-        });
-
-        saveDatabase(latest);
-
-        passwordInput.value = "";
-        confirmPasswordInput.value = "";
-
-        form.reset();
-        updateUnits();
-
-        showMessage(
-            "PERMOHONAN PENDAFTARAN BERJAYA DIREKODKAN.\n\n" +
-            "Status: MENUNGGU KELULUSAN.\n\n" +
-            "Pihak pentadbiran akan menyemak " +
-            "maklumat permohonan sebelum " +
-            "akaun diaktifkan.",
-            "success"
-        );
-
-        $("referenceNumber").textContent = rujukan;
-
-        $("referenceCard").style.display = "block";
-
-        $("referenceCard").scrollIntoView({
-            behavior:"smooth",
-            block:"center"
-        });
-
-    } catch(error) {
-
-        showMessage(
-            error.message ||
-            "Permohonan gagal disimpan.",
-            "error"
-        );
-
-    } finally {
-
-        submitButton.disabled = false;
-
-        submitButton.textContent =
-            "HANTAR PERMOHONAN PENDAFTARAN";
-
-    }
-
+    $("password").value = "";
+    $("confirmPassword").value = "";
+  } catch (error) {
+    showMessage("Penghantaran tidak dapat dimulakan. Sila cuba lagi.", "error");
+    sedangHantar = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "HANTAR PERMOHONAN PENDAFTARAN";
+  } finally {
+    postForm.remove();
+  }
+
+  // Elak penghantaran berganda semasa menunggu semakan pentadbir.
+  // Muat semula halaman untuk memulakan borang baharu.
+  submitButton.textContent = "PERMOHONAN DIHANTAR — TUNGGU SEMAKAN";
 });
 
-/* =========================================
-   SALIN NOMBOR RUJUKAN
-========================================= */
-
-$("copyReference").addEventListener("click",async function() {
-
-    const reference = $("referenceNumber").textContent;
-
-    try {
-
-        await navigator.clipboard.writeText(reference);
-
-        showMessage(
-            "Nombor rujukan berjaya disalin.",
-            "success"
-        );
-
-    } catch(error) {
-
-        window.prompt(
-            "Salin nombor rujukan:",
-            reference
-        );
-
-    }
-
+$("copyReference").addEventListener("click", async () => {
+  const reference = $("referenceNumber").textContent;
+  if (!reference || reference === "—") {
+    showMessage("Nombor rujukan akan diberikan selepas permohonan disahkan oleh sistem.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(reference);
+    showMessage("Nombor rujukan berjaya disalin.", "success");
+  } catch (error) {
+    window.prompt("Salin nombor rujukan:", reference);
+  }
 });
 </script>
 
